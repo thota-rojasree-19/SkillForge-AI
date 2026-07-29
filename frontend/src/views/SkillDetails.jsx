@@ -161,12 +161,12 @@ export const SkillDetails = ({ skill, onBack }) => {
   return (
     <div className="space-y-6">
       {/* Detail Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between border-b border-white/5 pb-4 space-y-4 sm:space-y-0">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between border-b border-white/5 pb-5 space-y-4 sm:space-y-0">
         <div>
-          <button onClick={onBack} className="text-xs text-indigo-400 hover:underline mb-2 block">&larr; Back to Dashboard</button>
+          <button onClick={onBack} className="text-sm text-indigo-400 hover:underline mb-2 block font-medium">&larr; Back to Dashboard</button>
           <div className="flex items-center space-x-3">
-            <h1 className="text-xl font-bold text-white">{skill.name}</h1>
-            <span className={`text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 border rounded-full ${
+            <h1 className="text-2xl sm:text-3xl font-bold text-white">{skill.name}</h1>
+            <span className={`text-xs font-bold uppercase tracking-wider px-3 py-1 border rounded-full ${
               skill.status === 'Approved'
                 ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20'
                 : skill.status === 'Testing'
@@ -176,33 +176,33 @@ export const SkillDetails = ({ skill, onBack }) => {
               {skill.status}
             </span>
           </div>
-          <p className="text-xs text-white/40 mt-1">{skill.description}</p>
-          <div className="flex flex-wrap gap-1.5 items-center mt-2.5">
-            <span className="text-[9px] uppercase font-semibold text-white/30">Allowed Tools:</span>
+          <p className="text-sm sm:text-base text-white/50 mt-1.5 leading-relaxed">{skill.description}</p>
+          <div className="flex flex-wrap gap-2 items-center mt-3">
+            <span className="text-xs uppercase font-semibold text-white/40">Allowed Tools:</span>
             {allowedTools && allowedTools.length > 0 ? (
               allowedTools.map(t => (
-                <span key={t} className="text-[9px] bg-indigo-500/10 text-indigo-300 border border-indigo-500/15 px-2 py-0.5 rounded">
+                <span key={t} className="text-xs bg-indigo-500/10 text-indigo-300 border border-indigo-500/15 px-2.5 py-0.5 rounded font-mono">
                   {t}
                 </span>
               ))
             ) : (
-              <span className="text-[9px] text-white/20 italic">None</span>
+              <span className="text-xs text-white/30 italic">None</span>
             )}
             <span className="text-white/20 mx-1">|</span>
-            <span className="text-[9px] uppercase font-semibold text-white/30">Max Steps:</span>
-            <span className="text-[9px] bg-purple-500/10 text-purple-300 border border-purple-500/15 px-2 py-0.5 rounded">
+            <span className="text-xs uppercase font-semibold text-white/40">Max Steps:</span>
+            <span className="text-xs bg-purple-500/10 text-purple-300 border border-purple-500/15 px-2.5 py-0.5 rounded font-mono">
               {maxExecutionSteps}
             </span>
           </div>
         </div>
 
         {/* Action Triggers based on roles */}
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2.5">
           {skill.status === 'Draft' && (
             <button
               onClick={() => handleStatusChange('Testing')}
               disabled={updatingStatus}
-              className="px-3.5 py-2 bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg text-xs font-medium transition-colors"
+              className="px-4 py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl text-sm font-semibold transition-colors min-h-[44px]"
             >
               Submit for Testing
             </button>
@@ -212,25 +212,25 @@ export const SkillDetails = ({ skill, onBack }) => {
             <button
               onClick={() => handleStatusChange('Pending')}
               disabled={updatingStatus}
-              className="px-3.5 py-2 bg-purple-600 hover:bg-purple-500 text-white rounded-lg text-xs font-medium transition-colors"
+              className="px-4 py-2.5 bg-purple-600 hover:bg-purple-500 text-white rounded-xl text-sm font-semibold transition-colors min-h-[44px]"
             >
               Request Admin Approval
             </button>
           )}
 
           {['Pending', 'Testing'].includes(skill.status) && user?.role === 'admin' && (
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2.5">
               <button
                 onClick={() => handleAdminAction('approve')}
                 disabled={updatingStatus}
-                className="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg text-xs font-medium transition-colors"
+                className="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-sm font-semibold transition-colors min-h-[44px]"
               >
                 Approve & Publish
               </button>
               <button
                 onClick={() => handleAdminAction('reject')}
                 disabled={updatingStatus}
-                className="px-3.5 py-2 bg-red-600 hover:bg-red-500 text-white rounded-lg text-xs font-medium transition-colors"
+                className="px-4 py-2.5 bg-red-600 hover:bg-red-500 text-white rounded-xl text-sm font-semibold transition-colors min-h-[44px]"
               >
                 Reject
               </button>
@@ -241,7 +241,7 @@ export const SkillDetails = ({ skill, onBack }) => {
             <button
               onClick={() => handleStatusChange('Deprecated')}
               disabled={updatingStatus}
-              className="px-3.5 py-2 bg-white/5 border border-white/10 hover:bg-white/10 text-white/70 rounded-lg text-xs font-medium transition-colors"
+              className="px-4 py-2.5 bg-white/5 border border-white/10 hover:bg-white/10 text-white/80 rounded-xl text-sm font-semibold transition-colors min-h-[44px]"
             >
               Deprecate Tool
             </button>
@@ -250,10 +250,10 @@ export const SkillDetails = ({ skill, onBack }) => {
       </div>
 
       {/* Tabs Menu */}
-      <div className="flex border-b border-white/5 space-x-4 overflow-x-auto pb-0.5 scrollbar-none">
+      <div className="flex border-b border-white/5 space-x-6 overflow-x-auto pb-0.5 scrollbar-none">
         <button
           onClick={() => setActiveTab('sandbox')}
-          className={`pb-2.5 text-xs font-medium border-b-2 transition-all whitespace-nowrap ${
+          className={`pb-3 text-sm sm:text-base font-semibold border-b-2 transition-all whitespace-nowrap ${
             activeTab === 'sandbox' ? 'border-indigo-500 text-indigo-400' : 'border-transparent text-white/40 hover:text-white/70'
           }`}
         >
@@ -261,7 +261,7 @@ export const SkillDetails = ({ skill, onBack }) => {
         </button>
         <button
           onClick={() => setActiveTab('versions')}
-          className={`pb-2.5 text-xs font-medium border-b-2 transition-all whitespace-nowrap ${
+          className={`pb-3 text-sm sm:text-base font-semibold border-b-2 transition-all whitespace-nowrap ${
             activeTab === 'versions' ? 'border-indigo-500 text-indigo-400' : 'border-transparent text-white/40 hover:text-white/70'
           }`}
         >
@@ -269,7 +269,7 @@ export const SkillDetails = ({ skill, onBack }) => {
         </button>
         <button
           onClick={() => setActiveTab('schemas')}
-          className={`pb-2.5 text-xs font-medium border-b-2 transition-all whitespace-nowrap ${
+          className={`pb-3 text-sm sm:text-base font-semibold border-b-2 transition-all whitespace-nowrap ${
             activeTab === 'schemas' ? 'border-indigo-500 text-indigo-400' : 'border-transparent text-white/40 hover:text-white/70'
           }`}
         >

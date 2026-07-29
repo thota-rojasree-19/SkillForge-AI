@@ -625,27 +625,25 @@ function SkillCard({ skill, onClick }) {
   return (
     <div
       onClick={onClick}
-      style={{padding:'12px 14px',background:'rgba(255,255,255,0.025)',border:'1px solid rgba(255,255,255,0.06)',borderRadius:'12px',cursor:'pointer',transition:'all 0.2s'}}
-      onMouseEnter={e => { e.currentTarget.style.borderColor='rgba(99,102,241,0.3)'; e.currentTarget.style.background='rgba(99,102,241,0.04)'; }}
-      onMouseLeave={e => { e.currentTarget.style.borderColor='rgba(255,255,255,0.06)'; e.currentTarget.style.background='rgba(255,255,255,0.025)'; }}
+      className="p-3.5 sm:p-4 bg-white/[0.025] hover:bg-indigo-600/[0.04] border border-white/10 hover:border-indigo-500/30 rounded-xl cursor-pointer transition-all space-y-2"
     >
-      <div style={{display:'flex',alignItems:'flex-start',justifyContent:'space-between',gap:'8px',marginBottom:'6px'}}>
-        <span style={{fontSize:'13px',fontWeight:600,color:'rgba(255,255,255,0.9)',lineHeight:'1.3'}}>{skill.name}</span>
-        <span style={{display:'inline-flex',alignItems:'center',gap:'3px',fontSize:'8px',fontWeight:700,textTransform:'uppercase',padding:'2px 6px',borderRadius:'999px',background:s.bg,color:s.color,border:`1px solid ${s.border}`,whiteSpace:'nowrap'}}>
+      <div className="flex items-start justify-between gap-2">
+        <span className="text-base sm:text-lg font-bold text-white/90 leading-snug">{skill.name}</span>
+        <span style={{background:s.bg,color:s.color,border:`1px solid ${s.border}`}} className="inline-flex items-center gap-1 text-xs font-bold uppercase px-2.5 py-0.5 rounded-full whitespace-nowrap">
           {s.dot} {skill.status}
         </span>
       </div>
-      <p style={{fontSize:'11px',color:'rgba(255,255,255,0.38)',lineHeight:'1.55',margin:'0 0 10px',display:'-webkit-box',WebkitLineClamp:2,WebkitBoxOrient:'vertical',overflow:'hidden'}}>{skill.description}</p>
-      <div style={{display:'flex',alignItems:'center',justifyContent:'space-between'}}>
-        <div style={{display:'flex',alignItems:'center',gap:'4px',fontSize:'9px',color:'rgba(255,255,255,0.22)'}}>
-          <Tag size={9} /><span>{category}</span>
+      <p className="text-xs sm:text-sm text-white/50 leading-relaxed line-clamp-2">{skill.description}</p>
+      <div className="flex items-center justify-between pt-1">
+        <div className="flex items-center gap-1.5 text-xs text-white/40">
+          <Tag size={12} /><span>{category}</span>
         </div>
-        <div style={{display:'flex',alignItems:'center',gap:'4px',fontSize:'9px',color:'rgba(255,255,255,0.22)',fontFamily:'monospace'}}>
-          <Code2 size={9} /><span>v{version}</span>
+        <div className="flex items-center gap-1.5 text-xs text-white/40 font-mono">
+          <Code2 size={12} /><span>v{version}</span>
         </div>
       </div>
       {isApproved && (
-        <div style={{marginTop:'8px',paddingTop:'8px',borderTop:'1px solid rgba(255,255,255,0.05)',fontSize:'9px',color:'rgba(165,180,252,0.45)',fontFamily:'monospace',overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>
+        <div className="mt-2 pt-2 border-t border-white/5 text-xs text-indigo-300/70 font-mono truncate">
           Run {skill.name.toLowerCase()} with expression: ...
         </div>
       )}
@@ -655,18 +653,18 @@ function SkillCard({ skill, onClick }) {
 
 function MetricCard({ icon: Icon, label, value, unit, colorClass, sub }) {
   return (
-    <div className="glass-card p-5" style={{display:'flex',flexDirection:'column',gap:'12px'}}>
-      <div style={{display:'flex',alignItems:'center',justifyContent:'space-between'}}>
-        <p style={{fontSize:'10px',fontWeight:600,color:'rgba(255,255,255,0.35)',textTransform:'uppercase',letterSpacing:'0.06em',margin:0}}>{label}</p>
-        <div style={{width:'28px',height:'28px',borderRadius:'8px',background:'rgba(255,255,255,0.04)',border:'1px solid rgba(255,255,255,0.08)',display:'flex',alignItems:'center',justifyContent:'center'}}>
-          <Icon size={13} style={{opacity:0.6}} />
+    <div className="glass-card p-5 sm:p-6 flex flex-col justify-between space-y-3">
+      <div className="flex items-center justify-between">
+        <p className="text-xs sm:text-sm font-bold text-white/40 uppercase tracking-wider">{label}</p>
+        <div className="w-8 h-8 rounded-lg bg-white/5 border border-white/10 flex items-center justify-center">
+          <Icon size={16} className="text-white/60" />
         </div>
       </div>
-      <div style={{display:'flex',alignItems:'baseline',gap:'6px'}}>
-        <span className={colorClass} style={{fontSize:'30px',fontWeight:800,lineHeight:1}}>{value}</span>
-        {unit && <span style={{fontSize:'11px',color:'rgba(255,255,255,0.22)'}}>{unit}</span>}
+      <div className="flex items-baseline gap-2">
+        <span className={`${colorClass} text-3xl sm:text-4xl lg:text-5xl font-extrabold leading-none`}>{value}</span>
+        {unit && <span className="text-xs sm:text-sm text-white/40 font-medium">{unit}</span>}
       </div>
-      {sub && <p style={{fontSize:'10px',color:'rgba(255,255,255,0.22)',margin:0}}>{sub}</p>}
+      {sub && <p className="text-xs text-white/40 font-medium">{sub}</p>}
     </div>
   );
 }
@@ -707,18 +705,18 @@ export const Dashboard = ({ onSelectSkill, onNavigateToCreate }) => {
   };
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-6">
       {/* Workspace Notice Banner */}
-      <div className="glass-card p-3 px-4 flex items-center space-x-3 border border-indigo-500/20 bg-indigo-950/20">
-        <Info className="w-4 h-4 text-indigo-400 flex-shrink-0" />
-        <p className="text-xs text-white/70">
+      <div className="glass-card p-4 sm:p-4.5 flex items-center space-x-3.5 border border-indigo-500/20 bg-indigo-950/20">
+        <Info className="w-5 h-5 text-indigo-400 flex-shrink-0" />
+        <p className="text-sm sm:text-base text-white/80 leading-relaxed">
           {user?.role === 'admin' ? (
             <>
-              <strong className="text-indigo-300">Administrator Workspace:</strong> You can view, review, approve, and execute all approved skills across all users.
+              <strong className="text-indigo-300 font-semibold">Administrator Workspace:</strong> You can view, review, approve, and execute all approved skills across all users.
             </>
           ) : (
             <>
-              <strong className="text-indigo-300">Workspace Notice:</strong> Only skills created and approved for the currently logged-in user are available for execution.
+              <strong className="text-indigo-300 font-semibold">Workspace Notice:</strong> Only skills created and approved for the currently logged-in user are available for execution.
             </>
           )}
         </p>
@@ -728,21 +726,21 @@ export const Dashboard = ({ onSelectSkill, onNavigateToCreate }) => {
       <div className="glass-card overflow-hidden">
         <button
           onClick={() => setDemoCollapsed(!demoCollapsed)}
-          className="w-full px-4 sm:px-5 py-3.5 flex items-center justify-between hover:bg-white/5 transition-colors"
+          className="w-full px-4 sm:px-6 py-4 flex items-center justify-between hover:bg-white/5 transition-colors min-h-[48px]"
         >
-          <div className="flex items-center space-x-2">
-            <Sparkles className="w-3.5 h-3.5 text-indigo-400 animate-pulse flex-shrink-0" />
-            <span style={{fontSize:'11px',fontWeight:600,textTransform:'uppercase',letterSpacing:'0.06em',color:'rgba(255,255,255,0.65)'}}>Quick Demo Walkthrough</span>
+          <div className="flex items-center space-x-2.5">
+            <Sparkles className="w-4 h-4 text-indigo-400 animate-pulse flex-shrink-0" />
+            <span className="text-xs sm:text-sm font-bold uppercase tracking-wider text-white/70">Quick Demo Walkthrough</span>
           </div>
-          <div style={{display:'flex',alignItems:'center',gap:'6px',fontSize:'10px',color:'rgba(255,255,255,0.28)'}}>
+          <div className="flex items-center gap-2 text-xs text-white/40">
             <span>2 min</span>
-            {demoCollapsed ? <ChevronRight size={13} /> : <ChevronDown size={13} />}
+            {demoCollapsed ? <ChevronRight size={16} /> : <ChevronDown size={16} />}
           </div>
         </button>
         {!demoCollapsed && (
-          <div className="p-3 sm:p-5 border-t border-white/5 bg-black/10">
-            <p style={{fontSize:'9px',color:'rgba(255,255,255,0.25)',textTransform:'uppercase',fontWeight:700,letterSpacing:'0.05em',marginBottom:'12px'}}>Full authoring pipeline</p>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div className="p-4 sm:p-6 border-t border-white/5 bg-black/10 space-y-4">
+            <p className="text-xs sm:text-sm text-white/40 uppercase font-bold tracking-wider">Full authoring pipeline</p>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               {[
                 ['Step 1','Sign in as Developer using the Demo buttons.'],
                 ['Step 2','Click Create Skill in the sidebar.'],
@@ -755,79 +753,79 @@ export const Dashboard = ({ onSelectSkill, onNavigateToCreate }) => {
                 ['Step 9','Switch back to Developer role.'],
                 ['Step 10','Type in the terminal and execute!'],
               ].map(([label, desc]) => (
-                <div key={label} style={{display:'flex',gap:'8px',fontSize:'11px',color:'rgba(255,255,255,0.55)',lineHeight:'1.5'}}>
-                  <span style={{fontSize:'9px',color:'#818cf8',fontWeight:700,marginTop:'2px',flexShrink:0}}>{label}</span>
+                <div key={label} className="flex items-start gap-2.5 text-xs sm:text-sm text-white/70 leading-relaxed">
+                  <span className="text-xs text-indigo-400 font-bold flex-shrink-0 mt-0.5">{label}</span>
                   <span>{desc}</span>
                 </div>
               ))}
             </div>
-            <div style={{marginTop:'12px',background:'rgba(0,0,0,0.2)',border:'1px solid rgba(255,255,255,0.05)',borderRadius:'8px',padding:'8px 12px'}}>
-              <p style={{fontSize:'9px',color:'rgba(255,255,255,0.25)',textTransform:'uppercase',margin:'0 0 3px',letterSpacing:'0.04em'}}>Sample command</p>
-              <code className="text-xs text-indigo-300 font-mono break-all">Run calculator with expression: 5 * 12</code>
+            <div className="mt-3 p-3 bg-black/30 border border-white/5 rounded-xl">
+              <p className="text-xs text-white/40 uppercase font-semibold mb-1">Sample command</p>
+              <code className="text-xs sm:text-sm text-indigo-300 font-mono break-all">Run calculator with expression: 5 * 12</code>
             </div>
           </div>
         )}
       </div>
 
       {/* Metrics */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-5">
         <MetricCard icon={Cpu} label="Active Approved Skills" value={activeSkillsCount} unit="tools" colorClass="text-white" sub={activeSkillsCount === 0 ? 'No skills approved yet' : 'Ready to execute'} />
         <MetricCard icon={Activity} label="Total System Executions" value={totalRuns} unit="calls" colorClass="text-indigo-400" sub={totalRuns === 0 ? 'No runs yet' : 'Across all sessions'} />
         <MetricCard icon={Zap} label="Sandbox Success Rate" value={`${successRate}%`} colorClass="text-emerald-400" sub={totalRuns > 0 ? `${history.filter(h=>h.status==='success').length} of ${totalRuns} succeeded` : 'No data yet'} />
       </div>
 
       {/* Main workspace */}
-      <div className="grid grid-cols-1 lg:grid-cols-5 gap-5">
+      <div className="grid grid-cols-1 lg:grid-cols-5 gap-6">
         {/* Terminal */}
-        <div className="lg:col-span-3 glass-card flex flex-col h-[480px] sm:h-[540px]">
+        <div className="lg:col-span-3 glass-card flex flex-col h-[520px] sm:h-[580px]">
           {/* Header */}
-          <div style={{height:'44px',borderBottom:'1px solid rgba(255,255,255,0.06)',padding:'0 16px',display:'flex',alignItems:'center',justifyContent:'space-between',flexShrink:0}}>
-            <div style={{display:'flex',alignItems:'center',gap:'10px'}}>
-              <div style={{display:'flex',gap:'5px'}}>
-                <span style={{width:'10px',height:'10px',borderRadius:'50%',background:'rgba(239,68,68,0.5)',display:'block'}} />
-                <span style={{width:'10px',height:'10px',borderRadius:'50%',background:'rgba(245,158,11,0.5)',display:'block'}} />
-                <span style={{width:'10px',height:'10px',borderRadius:'50%',background:'rgba(16,185,129,0.5)',display:'block'}} />
+          <div className="h-12 border-b border-white/5 px-4 flex items-center justify-between flex-shrink-0">
+            <div className="flex items-center gap-2.5">
+              <div className="flex gap-1.5">
+                <span className="w-2.5 h-2.5 rounded-full bg-red-500/50 block" />
+                <span className="w-2.5 h-2.5 rounded-full bg-amber-500/50 block" />
+                <span className="w-2.5 h-2.5 rounded-full bg-emerald-500/50 block" />
               </div>
-              <Terminal size={13} color="#818cf8" />
-              <span className="text-[11px] font-semibold uppercase tracking-wider text-white/55 truncate">Orchestrator Terminal</span>
+              <Terminal size={15} className="text-indigo-400 flex-shrink-0" />
+              <span className="text-xs sm:text-sm font-bold uppercase tracking-wider text-white/70 truncate">Orchestrator Terminal</span>
             </div>
-            <span style={{fontSize:'9px',background:'rgba(16,185,129,0.12)',color:'#34d399',border:'1px solid rgba(16,185,129,0.2)',padding:'2px 8px',borderRadius:'999px',fontFamily:'monospace',display:'flex',alignItems:'center',gap:'5px'}}>
-              <span style={{width:'6px',height:'6px',borderRadius:'50%',background:'#34d399',display:'block',animation:'pulse 2s infinite'}} />
+            <span className="text-xs bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 px-2.5 py-0.5 rounded-full font-mono font-semibold flex items-center gap-1.5">
+              <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse block" />
               AGENT ONLINE
             </span>
           </div>
 
           {/* Messages */}
-          <div style={{flex:1,overflowY:'auto',padding:'16px',display:'flex',flexDirection:'column',gap:'16px',minHeight:0}}>
+          <div className="flex-1 overflow-y-auto p-4 flex flex-col gap-4 min-h-0">
             {!hasRealMessages && !isSending && <WelcomeScreen approvedSkills={approvedSkills} onNavigateToCreate={onNavigateToCreate} />}
 
             {messages.map(msg => (
-              <div key={msg.id} style={{display:'flex',flexDirection:'column',alignItems:msg.sender==='user'?'flex-end':'flex-start'}}>
+              <div key={msg.id} className={`flex flex-col ${msg.sender==='user'?'items-end':'items-start'}`}>
                 {msg.sender === 'user' ? (
-                  <div style={{background:'#4f46e5',color:'white',borderRadius:'16px',borderBottomRightRadius:'4px',padding:'10px 14px',maxWidth:'85%'}}>
-                    <p style={{fontSize:'12px',lineHeight:'1.55',margin:0}}>{msg.text}</p>
+                  <div className="bg-indigo-600 text-white rounded-2xl rounded-br-none p-3.5 text-sm sm:text-base max-w-[85%] leading-relaxed">
+                    <p className="m-0">{msg.text}</p>
                   </div>
                 ) : (
                   <AgentBubble msg={msg} onNavigateToCreate={onNavigateToCreate} />
                 )}
-                <span style={{fontSize:'9px',color:'rgba(255,255,255,0.18)',marginTop:'4px',padding:'0 4px',fontFamily:'monospace',display:'flex',alignItems:'center',gap:'4px'}}>
-                  <Clock size={9} />
+                <span className="text-xs text-white/30 mt-1 px-1 font-mono flex items-center gap-1">
+                  <Clock size={11} />
                   {formatLocalTime(msg.timestamp)}
                 </span>
               </div>
             ))}
 
             {isSending && (
-              <div style={{display:'flex',flexDirection:'column',alignItems:'flex-start'}}>
-                <div style={{background:'rgba(30,27,75,0.8)',border:'1px solid rgba(99,102,241,0.2)',borderRadius:'16px',borderBottomLeftRadius:'4px',padding:'14px 16px',maxWidth:'85%',display:'flex',flexDirection:'column',gap:'12px'}}>
-                  <div style={{display:'flex',alignItems:'center',gap:'8px',color:'#818cf8',fontSize:'11px',fontWeight:600,textTransform:'uppercase',letterSpacing:'0.06em'}}>
-                    <Sparkles size={13} className="animate-pulse" />
+              <div className="flex flex-col items-start">
+                <div className="bg-indigo-950/80 border border-indigo-500/20 rounded-2xl rounded-bl-none p-4 max-w-[85%] flex flex-col gap-3">
+                  <div className="flex items-center gap-2 text-indigo-400 text-xs sm:text-sm font-bold uppercase tracking-wider">
+                    <Sparkles size={15} className="animate-pulse" />
                     <span>Generating Execution Plan…</span>
                   </div>
-                  <div style={{display:'flex',flexDirection:'column',gap:'8px',fontSize:'11px',fontFamily:'monospace'}}>
+                  <div className="flex flex-col gap-2 text-xs sm:text-sm font-mono">
                     {['Select Skill','Validate Input','Verify Allowed Tools','Execute Skill','Format Output'].map((s,i) => (
-                      <div key={i} style={{display:'flex',alignItems:'center',gap:'8px',color:i===0?'rgba(255,255,255,0.85)':'rgba(255,255,255,0.28)'}}>
-                        <span style={{width:'6px',height:'6px',borderRadius:'50%',background:i===0?'#818cf8':'rgba(255,255,255,0.15)',display:'block',flexShrink:0}} />
+                      <div key={i} className={`flex items-center gap-2 ${i===0?'text-white/90':'text-white/40'}`}>
+                        <span className={`w-2 h-2 rounded-full flex-shrink-0 ${i===0?'bg-indigo-400':'bg-white/20'}`} />
                         {i+1}. {s}
                       </div>
                     ))}
@@ -839,74 +837,62 @@ export const Dashboard = ({ onSelectSkill, onNavigateToCreate }) => {
           </div>
 
           {/* Input */}
-          <form onSubmit={handleSendChat} className="p-2.5 sm:p-3 border-t border-white/5 flex items-center gap-2 bg-black/15 flex-shrink-0">
+          <form onSubmit={handleSendChat} className="p-3 border-t border-white/5 flex items-center gap-3 bg-black/20 flex-shrink-0">
             <textarea
               value={chatInput}
               onChange={e => setChatInput(e.target.value)}
               onKeyDown={handleKeyDown}
-              placeholder="e.g.  Run calculator with expression: 45 * 2"
+              placeholder="e.g. Run calculator with expression: 45 * 2"
               rows={2}
-              className="glass-input flex-1 px-3 py-2 text-xs resize-none leading-relaxed"
+              className="glass-input flex-1 px-3.5 py-2.5 text-base placeholder:text-sm sm:placeholder:text-base resize-none leading-relaxed"
             />
             <button
               type="submit"
               id="terminal-send-btn"
               disabled={!chatInput.trim() || isSending}
-              className="p-3 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl cursor-pointer flex items-center justify-center self-end transition-all disabled:opacity-40 min-w-[44px] min-h-[44px]"
+              className="p-3.5 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl cursor-pointer flex items-center justify-center self-end transition-all disabled:opacity-40 min-w-[48px] min-h-[48px]"
             >
-              <Send size={15} />
+              <Send size={18} />
             </button>
           </form>
         </div>
 
         {/* Skills panel */}
-        <div className="lg:col-span-2 glass-card h-[400px] sm:h-[540px] p-4 flex flex-col">
-          <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',marginBottom:'12px',flexShrink:0}}>
-            <div style={{display:'flex',alignItems:'center',gap:'6px'}}>
-              <BookOpen size={13} style={{color:'rgba(255,255,255,0.35)'}} />
-              <h2 style={{fontSize:'11px',fontWeight:600,textTransform:'uppercase',letterSpacing:'0.06em',color:'rgba(255,255,255,0.4)',margin:0}}>Skills Library</h2>
+        <div className="lg:col-span-2 glass-card h-[440px] sm:h-[580px] p-4.5 flex flex-col">
+          <div className="flex items-center justify-between mb-3 flex-shrink-0">
+            <div className="flex items-center gap-2">
+              <BookOpen size={15} className="text-white/40" />
+              <h2 className="text-xs sm:text-sm font-bold uppercase tracking-wider text-white/50 m-0">Skills Library</h2>
             </div>
-            <span style={{fontSize:'9px',color:'rgba(255,255,255,0.22)',fontFamily:'monospace'}}>{skills.length} loaded</span>
+            <span className="text-xs text-white/30 font-mono">{skills.length} loaded</span>
           </div>
 
           {approvedSkills.length > 0 && (
-            <div style={{display:'flex',flexWrap:'wrap',gap:'6px',marginBottom:'10px',flexShrink:0}}>
+            <div className="flex flex-wrap gap-1.5 mb-3 flex-shrink-0">
               {[...new Set(approvedSkills.map(s=>s.category||'General'))].map(cat => (
-                <span key={cat} style={{fontSize:'9px',padding:'2px 8px',borderRadius:'999px',background:'rgba(99,102,241,0.1)',color:'rgba(165,180,252,0.7)',border:'1px solid rgba(99,102,241,0.15)',fontWeight:500}}>{cat}</span>
+                <span key={cat} className="text-xs px-2.5 py-1 rounded-full bg-indigo-500/10 text-indigo-300 border border-indigo-500/20 font-medium">{cat}</span>
               ))}
             </div>
           )}
 
-          <div style={{flex:1,overflowY:'auto',display:'flex',flexDirection:'column',gap:'8px',paddingRight:'2px'}}>
+          <div className="flex-1 overflow-y-auto flex flex-col gap-3 pr-1">
             {skills.map(skill => (
               <SkillCard key={skill.id} skill={skill} onClick={() => onSelectSkill(skill)} />
             ))}
             {skills.length === 0 && (
-              <div style={{flex:1,display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',textAlign:'center',padding:'24px',border:'1px dashed rgba(255,255,255,0.1)',borderRadius:'12px',gap:'10px',background:'rgba(255,255,255,0.02)'}}>
-                <Sparkles size={24} style={{color:'#818cf8'}} />
+              <div className="flex-1 flex flex-col items-center justify-center text-center p-6 border border-dashed border-white/10 rounded-xl gap-3 bg-white/[0.01]">
+                <Sparkles size={28} className="text-indigo-400" />
                 <div>
-                  <p style={{fontSize:'12px',color:'white',fontWeight:700,margin:'0 0 4px'}}>No approved skills available.</p>
-                  <p style={{fontSize:'10px',color:'rgba(255,255,255,0.4)',margin:'0 0 12px',lineHeight:'1.5',maxWidth:'240px'}}>
+                  <p className="text-sm font-bold text-white mb-1">No approved skills available.</p>
+                  <p className="text-xs text-white/40 leading-relaxed max-w-xs mb-3">
                     Create a new skill and submit it for approval to begin using the Orchestrator.
                   </p>
                   {onNavigateToCreate && (
                     <button
                       onClick={onNavigateToCreate}
-                      style={{
-                        padding:'6px 14px',
-                        background:'#4f46e5',
-                        color:'white',
-                        border:'none',
-                        borderRadius:'6px',
-                        fontSize:'11px',
-                        fontWeight:600,
-                        cursor:'pointer',
-                        display:'inline-flex',
-                        alignItems:'center',
-                        gap:'6px'
-                      }}
+                      className="px-4 py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg text-xs font-semibold inline-flex items-center gap-2 min-h-[44px]"
                     >
-                      <Plus size={13} />
+                      <Plus size={15} />
                       Create Skill
                     </button>
                   )}
