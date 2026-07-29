@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useApp } from '../context/AppContext';
+import { useApp, API_BASE } from '../context/AppContext';
 import { Key, Plus, Trash, Check, Copy, Cpu, Server, Activity, Award, Terminal } from 'lucide-react';
 import { formatLocalTime } from '../utils/date';
 
@@ -130,7 +130,7 @@ export const Profile = () => {
             </div>
             <div>
               <p className="text-white/30 text-[9px] uppercase">Environment</p>
-              <p className="text-indigo-400 mt-0.5">Localhost:8000</p>
+              <p className="text-indigo-400 mt-0.5 font-mono text-[10px] truncate max-w-[140px]" title={API_BASE}>{API_BASE}</p>
             </div>
           </div>
         </div>

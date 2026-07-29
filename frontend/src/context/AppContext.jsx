@@ -1,8 +1,28 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import axios from 'axios';
 
-const AppContext = createContext(undefined);
-const API_BASE = import.meta.env.VITE_API_BASE_URL || (window.location.port === '5173' ? 'http://localhost:8000/api/v1' : '/api/v1');
+const getApiBase = () => {
+  let envBase = import.meta.env.VITE_API_BASE_URL || '';
+  if (envBase) {
+    envBase = envBase.trim().replace(/\/+$/, '');
+    if (!envBase.endsWith('/api/v1')) {
+      if (envBase.endsWith('/api')) {
+        envBase = `${envBase}/v1`;
+      } else {
+        envBase = `${envBase}/api/v1`;
+      }
+    }
+    return envBase;
+  }
+  // Production fallback for Vercel / Render deployment
+  if (typeof window !== 'undefined' && window.location.hostname !== 'localhost' && window.location.hostname !== '127.0.0.1') {
+    return 'https://skillforge-ai-backend-eftc.onrender.com/api/v1';
+  }
+  // Local development fallback
+  return 'http://localhost:8000/api/v1';
+};
+
+export const API_BASE = getApiBase();
 
 /* ─────────────────────────── client-side command parser ─────────────────────────── */
 

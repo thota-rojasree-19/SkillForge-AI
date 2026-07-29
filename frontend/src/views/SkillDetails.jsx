@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useApp } from '../context/AppContext';
+import { useApp, API_BASE } from '../context/AppContext';
 import { Play, History, Plus, Trash2, BookOpen } from 'lucide-react';
 import { formatLocalDateTime } from '../utils/date';
 
@@ -106,7 +106,7 @@ export const SkillDetails = ({ skill, onBack }) => {
     if (!activeExecutionId) return;
     setDryRunLogs(prev => prev + "\n[INFO] Sending cancellation command...\n");
     try {
-      const response = await fetch(`http://127.0.0.1:8000/api/v1/sandbox/cancel/${activeExecutionId}`, {
+      const response = await fetch(`${API_BASE}/sandbox/cancel/${activeExecutionId}`, {
         method: 'POST',
         headers: {
           'Authorization': `Bearer ${localStorage.getItem('token')}`

@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useApp } from '../context/AppContext';
+import { useApp, API_BASE } from '../context/AppContext';
 import { ShieldCheck, CheckCircle2, XCircle, Clock } from 'lucide-react';
 import { formatLocalDateTime, formatLocalTime } from '../utils/date';
 
@@ -11,7 +11,7 @@ export const RuntimeApprovalQueue = () => {
 
   const fetchApprovals = async () => {
     try {
-      const response = await fetch('http://127.0.0.1:8000/api/v1/runtime-approvals', {
+      const response = await fetch(`${API_BASE}/runtime-approvals`, {
         headers: {
           'Authorization': `Bearer ${localStorage.getItem('aggroso_token') || localStorage.getItem('token')}`
         }
@@ -58,7 +58,7 @@ export const RuntimeApprovalQueue = () => {
 
   const handleDecision = async (id, decision) => {
     try {
-      const response = await fetch(`http://127.0.0.1:8000/api/v1/runtime-approvals/${id}/decision`, {
+      const response = await fetch(`${API_BASE}/runtime-approvals/${id}/decision`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
