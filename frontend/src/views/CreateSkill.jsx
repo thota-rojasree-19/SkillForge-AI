@@ -161,10 +161,10 @@ export const CreateSkill = () => {
       <div className="grid grid-cols-1 lg:grid-cols-5 gap-6">
         {/* Left Form Settings */}
         <form onSubmit={handleSubmit} className="lg:col-span-3 space-y-5">
-          <div className="glass-card p-5 space-y-4">
+          <div className="glass-card p-3.5 sm:p-5 space-y-4">
             <h2 className="text-xs font-semibold uppercase tracking-wider text-white/50 border-b border-white/5 pb-2">1. Metadata</h2>
             
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="space-y-1.5">
                 <label className="text-[10px] uppercase font-semibold text-white/40">Skill Name (Unique)</label>
                 <input
@@ -190,8 +190,8 @@ export const CreateSkill = () => {
               </div>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div className="space-y-1.5 md:col-span-2">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="space-y-1.5 sm:col-span-2">
                 <label className="text-[10px] uppercase font-semibold text-white/40">Description</label>
                 <textarea
                   value={description}
@@ -202,8 +202,8 @@ export const CreateSkill = () => {
               </div>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div className="space-y-1.5 md:col-span-2">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="space-y-1.5 sm:col-span-2">
                 <label className="text-[10px] uppercase font-semibold text-white/40">Instructions</label>
                 <textarea
                   value={instructions}
@@ -231,7 +231,7 @@ export const CreateSkill = () => {
               </div>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="space-y-1.5">
                 <label className="text-[10px] uppercase font-semibold text-white/40">Initial Version</label>
                 <input
@@ -259,7 +259,7 @@ export const CreateSkill = () => {
             </div>
           </div>
 
-          <div className="glass-card p-5 space-y-4">
+          <div className="glass-card p-3.5 sm:p-5 space-y-4">
             <div className="flex items-center justify-between border-b border-white/5 pb-2">
               <h2 className="text-xs font-semibold uppercase tracking-wider text-white/50">2. Examples</h2>
               <button
@@ -286,7 +286,7 @@ export const CreateSkill = () => {
                       <Trash2 className="w-4 h-4" />
                     </button>
                     
-                    <div className="space-y-1">
+                    <div className="space-y-1 pr-6">
                       <label className="text-[9px] uppercase font-semibold text-white/40">Example Name</label>
                       <input
                         type="text"
@@ -298,7 +298,7 @@ export const CreateSkill = () => {
                       />
                     </div>
                     
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                       <div className="space-y-1">
                         <label className="text-[9px] uppercase font-semibold text-white/40">Sample Input (JSON)</label>
                         <textarea
@@ -326,28 +326,28 @@ export const CreateSkill = () => {
             )}
           </div>
 
-          <div className="glass-card p-5 space-y-4">
+          <div className="glass-card p-3.5 sm:p-5 space-y-4">
             <h2 className="text-xs font-semibold uppercase tracking-wider text-white/50 border-b border-white/5 pb-2">3. Executable Code</h2>
             <div className="space-y-1.5">
               <label className="text-[10px] uppercase font-semibold text-white/40">Python Code (handler)</label>
               <textarea
                 value={code}
                 onChange={e => setCode(e.target.value)}
-                className="w-full px-3 py-3 glass-input font-mono text-xs h-56 focus:border-indigo-500"
+                className="w-full px-3 py-3 glass-input font-mono text-xs h-56 focus:border-indigo-500 overflow-x-auto"
                 spellCheck="false"
               />
             </div>
           </div>
 
-          <div className="glass-card p-5 space-y-4">
+          <div className="glass-card p-3.5 sm:p-5 space-y-4">
             <h2 className="text-xs font-semibold uppercase tracking-wider text-white/50 border-b border-white/5 pb-2">3. I/O Schema Definitions</h2>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="space-y-1.5">
                 <label className="text-[10px] uppercase font-semibold text-white/40">Input JSON Schema</label>
                 <textarea
                   value={inputSchemaStr}
                   onChange={e => setInputSchemaStr(e.target.value)}
-                  className="w-full px-3 py-3 glass-input font-mono text-xs h-36"
+                  className="w-full px-3 py-3 glass-input font-mono text-xs h-36 overflow-x-auto"
                   spellCheck="false"
                 />
               </div>
@@ -356,7 +356,7 @@ export const CreateSkill = () => {
                 <textarea
                   value={outputSchemaStr}
                   onChange={e => setOutputSchemaStr(e.target.value)}
-                  className="w-full px-3 py-3 glass-input font-mono text-xs h-36"
+                  className="w-full px-3 py-3 glass-input font-mono text-xs h-36 overflow-x-auto"
                   spellCheck="false"
                 />
               </div>
@@ -388,7 +388,7 @@ export const CreateSkill = () => {
 
         {/* Right Sandbox Tester */}
         <div className="lg:col-span-2 space-y-5">
-          <div className="glass-card p-5 flex flex-col h-full space-y-4">
+          <div className="glass-card p-3.5 sm:p-5 flex flex-col h-full space-y-4">
             <div className="flex items-center justify-between border-b border-white/5 pb-2">
               <h2 className="text-xs font-semibold uppercase tracking-wider text-white/50">Local Sandbox Tester</h2>
               <button
@@ -407,14 +407,14 @@ export const CreateSkill = () => {
               <textarea
                 value={dryRunInput}
                 onChange={e => setDryRunInput(e.target.value)}
-                className="w-full px-3 py-2.5 glass-input font-mono text-xs h-24"
+                className="w-full px-3 py-2.5 glass-input font-mono text-xs h-24 overflow-x-auto"
                 spellCheck="false"
               />
             </div>
 
             <div className="space-y-1.5 flex-1 flex flex-col">
               <label className="text-[10px] uppercase font-semibold text-white/40">Sandbox Stdout / Logs</label>
-              <div className="flex-1 bg-black/40 border border-white/5 p-3 rounded-lg font-mono text-[10px] text-white/70 overflow-y-auto h-40 whitespace-pre-wrap">
+              <div className="flex-1 bg-black/40 border border-white/5 p-3 rounded-lg font-mono text-[10px] text-white/70 overflow-y-auto min-h-[120px] max-h-60 whitespace-pre-wrap break-all">
                 {dryRunLogs || "Ready. Click Run Sandbox to execute."}
               </div>
             </div>
@@ -422,7 +422,7 @@ export const CreateSkill = () => {
             {dryRunResult && (
               <div className="space-y-1.5">
                 <label className="text-[10px] uppercase font-semibold text-white/40">Result JSON Response</label>
-                <pre className="bg-emerald-950/20 border border-emerald-500/10 p-3 rounded-lg font-mono text-[10px] text-emerald-300 overflow-x-auto">
+                <pre className="bg-emerald-950/20 border border-emerald-500/10 p-3 rounded-lg font-mono text-[10px] text-emerald-300 overflow-x-auto whitespace-pre-wrap break-all">
                   {JSON.stringify(dryRunResult, null, 2)}
                 </pre>
               </div>

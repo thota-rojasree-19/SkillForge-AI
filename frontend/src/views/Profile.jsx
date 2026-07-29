@@ -73,7 +73,7 @@ export const Profile = () => {
       )}
 
       {/* Developer Statistics Grid */}
-      <div className="grid grid-cols-2 sm:grid-cols-5 gap-4">
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
         {[
           { label: 'Skills Created', val: skillsCreated, color: 'text-indigo-400' },
           { label: 'Draft Skills', val: draftSkills, color: 'text-amber-400' },
@@ -81,9 +81,9 @@ export const Profile = () => {
           { label: 'Approved Skills', val: approvedSkills, color: 'text-emerald-400' },
           { label: 'Total Executions', val: totalExecutions, color: 'text-purple-400' }
         ].map((stat, idx) => (
-          <div key={idx} className="glass-card p-4 flex flex-col justify-between">
+          <div key={idx} className="glass-card p-3.5 sm:p-4 flex flex-col justify-between">
             <span className="text-[9px] uppercase font-bold text-white/30 tracking-wider">{stat.label}</span>
-            <span className={`text-2xl font-bold font-mono mt-2 ${stat.color}`}>{stat.val}</span>
+            <span className={`text-xl sm:text-2xl font-bold font-mono mt-2 ${stat.color}`}>{stat.val}</span>
           </div>
         ))}
       </div>
@@ -91,7 +91,7 @@ export const Profile = () => {
       {/* Main Split: Activities & System Info */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         {/* Left: Recent Activity Feed */}
-        <div className="glass-card p-5 space-y-4">
+        <div className="glass-card p-4 sm:p-5 space-y-4">
           <div className="flex items-center space-x-2 border-b border-white/5 pb-2">
             <Activity className="w-4 h-4 text-indigo-400" />
             <h2 className="text-xs font-semibold uppercase tracking-wider text-white/50">Recent Activities feed</h2>
@@ -101,21 +101,21 @@ export const Profile = () => {
               <div key={act.id} className="flex items-start justify-between text-xs gap-3">
                 <div className="space-y-0.5">
                   <p className="font-semibold text-white/90">{act.name}</p>
-                  <p className="text-[10px] text-white/40 font-mono">{act.detail}</p>
+                  <p className="text-[10px] text-white/40 font-mono break-all">{act.detail}</p>
                 </div>
-                <span className="text-[9px] text-white/20 font-mono self-start mt-0.5">{act.date}</span>
+                <span className="text-[9px] text-white/20 font-mono self-start mt-0.5 flex-shrink-0">{act.date}</span>
               </div>
             ))}
           </div>
         </div>
 
         {/* Right: System Information */}
-        <div className="glass-card p-5 space-y-4">
+        <div className="glass-card p-4 sm:p-5 space-y-4">
           <div className="flex items-center space-x-2 border-b border-white/5 pb-2">
             <Cpu className="w-4 h-4 text-indigo-400" />
             <h2 className="text-xs font-semibold uppercase tracking-wider text-white/50">System Information</h2>
           </div>
-          <div className="grid grid-cols-2 gap-4 text-xs font-mono">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs font-mono">
             <div>
               <p className="text-white/30 text-[9px] uppercase">Access Role</p>
               <p className="text-white/80 mt-0.5 capitalize">{user?.role || 'Developer'}</p>
@@ -130,14 +130,14 @@ export const Profile = () => {
             </div>
             <div>
               <p className="text-white/30 text-[9px] uppercase">Environment</p>
-              <p className="text-indigo-400 mt-0.5 font-mono text-[10px] truncate max-w-[140px]" title={API_BASE}>{API_BASE}</p>
+              <p className="text-indigo-400 mt-0.5 font-mono text-[10px] truncate max-w-full" title={API_BASE}>{API_BASE}</p>
             </div>
           </div>
         </div>
       </div>
 
       {/* Access Tokens Table */}
-      <div className="glass-card p-6 space-y-4">
+      <div className="glass-card p-4 sm:p-6 space-y-4">
         <div className="flex items-center justify-between border-b border-white/5 pb-2">
           <h2 className="text-xs font-semibold uppercase tracking-wider text-white/50">Personal Access Tokens</h2>
           <button
@@ -153,16 +153,17 @@ export const Profile = () => {
         {newToken && (
           <div className="p-3 bg-indigo-950/20 border border-indigo-500/20 rounded-xl space-y-2 text-xs">
             <div className="flex items-center space-x-2 text-indigo-300">
-              <Check className="w-4 h-4" />
+              <Check className="w-4 h-4 flex-shrink-0" />
               <span className="font-semibold">Token Generated! Copy it now (it won't be shown again):</span>
             </div>
-            <pre className="bg-black/40 p-2 rounded font-mono text-[10px] text-white overflow-x-auto select-all">
+            <pre className="bg-black/40 p-2 rounded font-mono text-[10px] text-white overflow-x-auto select-all whitespace-pre-wrap break-all">
               {newToken}
             </pre>
           </div>
         )}
 
-        <div className="overflow-x-auto">
+        {/* Desktop Table */}
+        <div className="hidden md:block overflow-x-auto">
           <table className="w-full text-left border-collapse text-xs">
             <thead>
               <tr className="border-b border-white/5 text-[9px] uppercase text-white/30">
@@ -210,6 +211,44 @@ export const Profile = () => {
               )}
             </tbody>
           </table>
+        </div>
+
+        {/* Mobile Cards List */}
+        <div className="block md:hidden divide-y divide-white/5">
+          {tokens.map(token => (
+            <div key={token.key} className="py-3 space-y-2">
+              <div className="flex items-center justify-between">
+                <span className="font-semibold text-white text-xs">{token.name}</span>
+                <div className="flex items-center space-x-1">
+                  <button
+                    onClick={() => copyToClipboard(token.key)}
+                    className="p-1.5 text-white/40 hover:text-indigo-400 hover:bg-white/5 rounded-lg transition-all"
+                    title="Copy Full Token"
+                  >
+                    {copiedToken === token.key ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
+                  </button>
+                  <button
+                    onClick={() => deleteToken(token.key)}
+                    className="p-1.5 text-white/40 hover:text-red-400 hover:bg-white/5 rounded-lg transition-all"
+                    title="Revoke Token"
+                  >
+                    <Trash className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              </div>
+              <p className="font-mono text-[10px] text-white/40 break-all">{token.key.substr(0, 14)}...</p>
+              <div className="flex items-center justify-between text-[10px] text-white/30 font-mono">
+                <span>Created: {token.created}</span>
+                <span>Last Used: {token.lastUsed}</span>
+              </div>
+            </div>
+          ))}
+
+          {tokens.length === 0 && (
+            <div className="text-center py-6 text-white/20 text-xs">
+              No API tokens generated yet.
+            </div>
+          )}
         </div>
       </div>
     </div>

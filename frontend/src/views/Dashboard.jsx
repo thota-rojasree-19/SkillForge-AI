@@ -728,10 +728,10 @@ export const Dashboard = ({ onSelectSkill, onNavigateToCreate }) => {
       <div className="glass-card overflow-hidden">
         <button
           onClick={() => setDemoCollapsed(!demoCollapsed)}
-          className="w-full px-5 py-3.5 flex items-center justify-between hover:bg-white/5 transition-colors"
+          className="w-full px-4 sm:px-5 py-3.5 flex items-center justify-between hover:bg-white/5 transition-colors"
         >
           <div className="flex items-center space-x-2">
-            <Sparkles className="w-3.5 h-3.5 text-indigo-400 animate-pulse" />
+            <Sparkles className="w-3.5 h-3.5 text-indigo-400 animate-pulse flex-shrink-0" />
             <span style={{fontSize:'11px',fontWeight:600,textTransform:'uppercase',letterSpacing:'0.06em',color:'rgba(255,255,255,0.65)'}}>Quick Demo Walkthrough</span>
           </div>
           <div style={{display:'flex',alignItems:'center',gap:'6px',fontSize:'10px',color:'rgba(255,255,255,0.28)'}}>
@@ -740,9 +740,9 @@ export const Dashboard = ({ onSelectSkill, onNavigateToCreate }) => {
           </div>
         </button>
         {!demoCollapsed && (
-          <div style={{padding:'12px 20px 20px',borderTop:'1px solid rgba(255,255,255,0.05)',background:'rgba(0,0,0,0.08)'}}>
+          <div className="p-3 sm:p-5 border-t border-white/5 bg-black/10">
             <p style={{fontSize:'9px',color:'rgba(255,255,255,0.25)',textTransform:'uppercase',fontWeight:700,letterSpacing:'0.05em',marginBottom:'12px'}}>Full authoring pipeline</p>
-            <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:'8px'}}>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               {[
                 ['Step 1','Sign in as Developer using the Demo buttons.'],
                 ['Step 2','Click Create Skill in the sidebar.'],
@@ -763,14 +763,14 @@ export const Dashboard = ({ onSelectSkill, onNavigateToCreate }) => {
             </div>
             <div style={{marginTop:'12px',background:'rgba(0,0,0,0.2)',border:'1px solid rgba(255,255,255,0.05)',borderRadius:'8px',padding:'8px 12px'}}>
               <p style={{fontSize:'9px',color:'rgba(255,255,255,0.25)',textTransform:'uppercase',margin:'0 0 3px',letterSpacing:'0.04em'}}>Sample command</p>
-              <code style={{fontSize:'11px',color:'#a5b4fc',fontFamily:'monospace'}}>Run calculator with expression: 5 * 12</code>
+              <code className="text-xs text-indigo-300 font-mono break-all">Run calculator with expression: 5 * 12</code>
             </div>
           </div>
         )}
       </div>
 
       {/* Metrics */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
         <MetricCard icon={Cpu} label="Active Approved Skills" value={activeSkillsCount} unit="tools" colorClass="text-white" sub={activeSkillsCount === 0 ? 'No skills approved yet' : 'Ready to execute'} />
         <MetricCard icon={Activity} label="Total System Executions" value={totalRuns} unit="calls" colorClass="text-indigo-400" sub={totalRuns === 0 ? 'No runs yet' : 'Across all sessions'} />
         <MetricCard icon={Zap} label="Sandbox Success Rate" value={`${successRate}%`} colorClass="text-emerald-400" sub={totalRuns > 0 ? `${history.filter(h=>h.status==='success').length} of ${totalRuns} succeeded` : 'No data yet'} />
@@ -779,7 +779,7 @@ export const Dashboard = ({ onSelectSkill, onNavigateToCreate }) => {
       {/* Main workspace */}
       <div className="grid grid-cols-1 lg:grid-cols-5 gap-5">
         {/* Terminal */}
-        <div className="lg:col-span-3 glass-card flex flex-col" style={{height:'540px'}}>
+        <div className="lg:col-span-3 glass-card flex flex-col h-[480px] sm:h-[540px]">
           {/* Header */}
           <div style={{height:'44px',borderBottom:'1px solid rgba(255,255,255,0.06)',padding:'0 16px',display:'flex',alignItems:'center',justifyContent:'space-between',flexShrink:0}}>
             <div style={{display:'flex',alignItems:'center',gap:'10px'}}>
@@ -789,7 +789,7 @@ export const Dashboard = ({ onSelectSkill, onNavigateToCreate }) => {
                 <span style={{width:'10px',height:'10px',borderRadius:'50%',background:'rgba(16,185,129,0.5)',display:'block'}} />
               </div>
               <Terminal size={13} color="#818cf8" />
-              <span style={{fontSize:'11px',fontWeight:600,textTransform:'uppercase',letterSpacing:'0.06em',color:'rgba(255,255,255,0.55)'}}>Orchestrator Terminal</span>
+              <span className="text-[11px] font-semibold uppercase tracking-wider text-white/55 truncate">Orchestrator Terminal</span>
             </div>
             <span style={{fontSize:'9px',background:'rgba(16,185,129,0.12)',color:'#34d399',border:'1px solid rgba(16,185,129,0.2)',padding:'2px 8px',borderRadius:'999px',fontFamily:'monospace',display:'flex',alignItems:'center',gap:'5px'}}>
               <span style={{width:'6px',height:'6px',borderRadius:'50%',background:'#34d399',display:'block',animation:'pulse 2s infinite'}} />
@@ -804,7 +804,7 @@ export const Dashboard = ({ onSelectSkill, onNavigateToCreate }) => {
             {messages.map(msg => (
               <div key={msg.id} style={{display:'flex',flexDirection:'column',alignItems:msg.sender==='user'?'flex-end':'flex-start'}}>
                 {msg.sender === 'user' ? (
-                  <div style={{background:'#4f46e5',color:'white',borderRadius:'16px',borderBottomRightRadius:'4px',padding:'10px 14px',maxWidth:'82%'}}>
+                  <div style={{background:'#4f46e5',color:'white',borderRadius:'16px',borderBottomRightRadius:'4px',padding:'10px 14px',maxWidth:'85%'}}>
                     <p style={{fontSize:'12px',lineHeight:'1.55',margin:0}}>{msg.text}</p>
                   </div>
                 ) : (
@@ -819,7 +819,7 @@ export const Dashboard = ({ onSelectSkill, onNavigateToCreate }) => {
 
             {isSending && (
               <div style={{display:'flex',flexDirection:'column',alignItems:'flex-start'}}>
-                <div style={{background:'rgba(30,27,75,0.8)',border:'1px solid rgba(99,102,241,0.2)',borderRadius:'16px',borderBottomLeftRadius:'4px',padding:'14px 16px',maxWidth:'82%',display:'flex',flexDirection:'column',gap:'12px'}}>
+                <div style={{background:'rgba(30,27,75,0.8)',border:'1px solid rgba(99,102,241,0.2)',borderRadius:'16px',borderBottomLeftRadius:'4px',padding:'14px 16px',maxWidth:'85%',display:'flex',flexDirection:'column',gap:'12px'}}>
                   <div style={{display:'flex',alignItems:'center',gap:'8px',color:'#818cf8',fontSize:'11px',fontWeight:600,textTransform:'uppercase',letterSpacing:'0.06em'}}>
                     <Sparkles size={13} className="animate-pulse" />
                     <span>Generating Execution Plan…</span>
@@ -839,29 +839,28 @@ export const Dashboard = ({ onSelectSkill, onNavigateToCreate }) => {
           </div>
 
           {/* Input */}
-          <form onSubmit={handleSendChat} style={{padding:'10px 12px',borderTop:'1px solid rgba(255,255,255,0.06)',display:'flex',alignItems:'flex-end',gap:'8px',background:'rgba(0,0,0,0.12)',flexShrink:0}}>
+          <form onSubmit={handleSendChat} className="p-2.5 sm:p-3 border-t border-white/5 flex items-center gap-2 bg-black/15 flex-shrink-0">
             <textarea
               value={chatInput}
               onChange={e => setChatInput(e.target.value)}
               onKeyDown={handleKeyDown}
               placeholder="e.g.  Run calculator with expression: 45 * 2"
               rows={2}
-              className="glass-input"
-              style={{flex:1,padding:'10px 14px',fontSize:'12px',resize:'none',lineHeight:'1.55'}}
+              className="glass-input flex-1 px-3 py-2 text-xs resize-none leading-relaxed"
             />
             <button
               type="submit"
               id="terminal-send-btn"
               disabled={!chatInput.trim() || isSending}
-              style={{padding:'10px',background:'#4f46e5',border:'none',borderRadius:'10px',color:'white',cursor:'pointer',display:'flex',alignItems:'center',justifyContent:'center',alignSelf:'flex-end',opacity:(!chatInput.trim()||isSending)?0.4:1,transition:'all 0.2s'}}
+              className="p-3 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl cursor-pointer flex items-center justify-center self-end transition-all disabled:opacity-40 min-w-[44px] min-h-[44px]"
             >
-              <Send size={14} />
+              <Send size={15} />
             </button>
           </form>
         </div>
 
         {/* Skills panel */}
-        <div className="lg:col-span-2 glass-card" style={{height:'540px',padding:'16px',display:'flex',flexDirection:'column'}}>
+        <div className="lg:col-span-2 glass-card h-[400px] sm:h-[540px] p-4 flex flex-col">
           <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',marginBottom:'12px',flexShrink:0}}>
             <div style={{display:'flex',alignItems:'center',gap:'6px'}}>
               <BookOpen size={13} style={{color:'rgba(255,255,255,0.35)'}} />

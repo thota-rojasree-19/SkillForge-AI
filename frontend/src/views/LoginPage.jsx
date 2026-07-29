@@ -35,15 +35,15 @@ export const LoginPage = ({ onNavigateToRegister }) => {
       <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-indigo-500/10 rounded-full blur-3xl" />
       <div className="absolute bottom-1/4 right-1/4 w-96 h-96 bg-purple-500/10 rounded-full blur-3xl" />
 
-      <div className="w-full max-w-md glass-card p-8 relative z-10 border border-white/10 shadow-2xl">
-        <div className="flex flex-col items-center mb-8">
-          <div className="p-3.5 bg-indigo-600/20 text-indigo-400 rounded-2xl mb-4 border border-indigo-500/20">
-            <Cpu className="w-8 h-8 animate-pulse" />
+      <div className="w-full max-w-md glass-card p-5 sm:p-8 relative z-10 border border-white/10 shadow-2xl">
+        <div className="flex flex-col items-center mb-6 sm:mb-8">
+          <div className="p-3 bg-indigo-600/20 text-indigo-400 rounded-2xl mb-3 border border-indigo-500/20">
+            <Cpu className="w-7 h-7 sm:w-8 sm:h-8 animate-pulse" />
           </div>
-          <h1 className="text-2xl font-bold tracking-tight bg-gradient-to-r from-white to-white/70 bg-clip-text text-transparent">
+          <h1 className="text-xl sm:text-2xl font-bold tracking-tight bg-gradient-to-r from-white to-white/70 bg-clip-text text-transparent text-center">
             Welcome to SkillForge AI
           </h1>
-          <p className="text-white/40 text-sm mt-1 text-center">
+          <p className="text-white/40 text-xs sm:text-sm mt-1 text-center">
             Dynamic AI Skill Orchestration Platform
           </p>
         </div>
@@ -113,7 +113,7 @@ export const LoginPage = ({ onNavigateToRegister }) => {
         {/* Demo Accounts Section */}
         <div className="mt-6 pt-5 border-t border-white/5 space-y-3.5">
           <p className="text-[10px] font-semibold text-white/40 uppercase tracking-wider text-center">Demo Accounts (Quick Access)</p>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div className="p-3 bg-white/5 border border-white/5 rounded-xl flex flex-col justify-between space-y-2">
               <div>
                 <p className="text-[10px] font-bold text-white/80">Developer Demo</p>

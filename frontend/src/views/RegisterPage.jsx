@@ -43,15 +43,15 @@ export const RegisterPage = ({ onNavigateToLogin }) => {
       <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-indigo-500/10 rounded-full blur-3xl" />
       <div className="absolute bottom-1/4 right-1/4 w-96 h-96 bg-purple-500/10 rounded-full blur-3xl" />
 
-      <div className="w-full max-w-md glass-card p-8 relative z-10 border border-white/10 shadow-2xl">
-        <div className="flex flex-col items-center mb-8">
-          <div className="p-3.5 bg-indigo-600/20 text-indigo-400 rounded-2xl mb-4 border border-indigo-500/20">
-            <Cpu className="w-8 h-8 animate-pulse" />
+      <div className="w-full max-w-md glass-card p-5 sm:p-8 relative z-10 border border-white/10 shadow-2xl">
+        <div className="flex flex-col items-center mb-6 sm:mb-8">
+          <div className="p-3 bg-indigo-600/20 text-indigo-400 rounded-2xl mb-3 border border-indigo-500/20">
+            <Cpu className="w-7 h-7 sm:w-8 sm:h-8 animate-pulse" />
           </div>
-          <h1 className="text-2xl font-bold tracking-tight bg-gradient-to-r from-white to-white/70 bg-clip-text text-transparent">
+          <h1 className="text-xl sm:text-2xl font-bold tracking-tight bg-gradient-to-r from-white to-white/70 bg-clip-text text-transparent text-center">
             Create Account
           </h1>
-          <p className="text-white/40 text-sm mt-1 text-center">
+          <p className="text-white/40 text-xs sm:text-sm mt-1 text-center">
             Register to start building dynamic tool skills
           </p>
         </div>

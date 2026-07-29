@@ -59,10 +59,10 @@ export const ApprovalQueue = ({ onSelectSkill }) => {
                 </div>
               </div>
 
-              <div className="flex items-center space-x-2 self-start md:self-center">
+              <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
                 <button
                   onClick={() => onSelectSkill(skill)}
-                  className="p-2 bg-white/5 hover:bg-white/10 text-white/70 rounded-lg text-xs font-medium transition-colors flex items-center space-x-1.5"
+                  className="px-3 py-2 bg-white/5 hover:bg-white/10 text-white/70 rounded-lg text-xs font-medium transition-colors flex items-center space-x-1.5 flex-1 sm:flex-initial justify-center"
                   title="Inspect Code"
                 >
                   <Eye className="w-3.5 h-3.5" />
@@ -70,7 +70,7 @@ export const ApprovalQueue = ({ onSelectSkill }) => {
                 </button>
                 <button
                   onClick={() => handleAction(skill, 'approve')}
-                  className="p-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg text-xs font-medium transition-colors flex items-center space-x-1.5"
+                  className="px-3 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg text-xs font-medium transition-colors flex items-center space-x-1.5 flex-1 sm:flex-initial justify-center"
                   title="Approve & Publish"
                 >
                   <ThumbsUp className="w-3.5 h-3.5" />
@@ -78,7 +78,7 @@ export const ApprovalQueue = ({ onSelectSkill }) => {
                 </button>
                 <button
                   onClick={() => handleAction(skill, 'reject')}
-                  className="p-2 bg-red-600 hover:bg-red-500 text-white rounded-lg text-xs font-medium transition-colors flex items-center space-x-1.5"
+                  className="px-3 py-2 bg-red-600 hover:bg-red-500 text-white rounded-lg text-xs font-medium transition-colors flex items-center space-x-1.5 flex-1 sm:flex-initial justify-center"
                   title="Reject to Draft"
                 >
                   <ThumbsDown className="w-3.5 h-3.5" />

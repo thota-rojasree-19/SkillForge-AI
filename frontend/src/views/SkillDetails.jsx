@@ -197,7 +197,7 @@ export const SkillDetails = ({ skill, onBack }) => {
         </div>
 
         {/* Action Triggers based on roles */}
-        <div className="flex items-center space-x-2">
+        <div className="flex flex-wrap items-center gap-2">
           {skill.status === 'Draft' && (
             <button
               onClick={() => handleStatusChange('Testing')}
@@ -219,7 +219,7 @@ export const SkillDetails = ({ skill, onBack }) => {
           )}
 
           {['Pending', 'Testing'].includes(skill.status) && user?.role === 'admin' && (
-            <div className="flex items-center space-x-2">
+            <div className="flex flex-wrap items-center gap-2">
               <button
                 onClick={() => handleAdminAction('approve')}
                 disabled={updatingStatus}
@@ -250,10 +250,10 @@ export const SkillDetails = ({ skill, onBack }) => {
       </div>
 
       {/* Tabs Menu */}
-      <div className="flex border-b border-white/5 space-x-4">
+      <div className="flex border-b border-white/5 space-x-4 overflow-x-auto pb-0.5 scrollbar-none">
         <button
           onClick={() => setActiveTab('sandbox')}
-          className={`pb-2.5 text-xs font-medium border-b-2 transition-all ${
+          className={`pb-2.5 text-xs font-medium border-b-2 transition-all whitespace-nowrap ${
             activeTab === 'sandbox' ? 'border-indigo-500 text-indigo-400' : 'border-transparent text-white/40 hover:text-white/70'
           }`}
         >
@@ -261,7 +261,7 @@ export const SkillDetails = ({ skill, onBack }) => {
         </button>
         <button
           onClick={() => setActiveTab('versions')}
-          className={`pb-2.5 text-xs font-medium border-b-2 transition-all ${
+          className={`pb-2.5 text-xs font-medium border-b-2 transition-all whitespace-nowrap ${
             activeTab === 'versions' ? 'border-indigo-500 text-indigo-400' : 'border-transparent text-white/40 hover:text-white/70'
           }`}
         >
@@ -269,7 +269,7 @@ export const SkillDetails = ({ skill, onBack }) => {
         </button>
         <button
           onClick={() => setActiveTab('schemas')}
-          className={`pb-2.5 text-xs font-medium border-b-2 transition-all ${
+          className={`pb-2.5 text-xs font-medium border-b-2 transition-all whitespace-nowrap ${
             activeTab === 'schemas' ? 'border-indigo-500 text-indigo-400' : 'border-transparent text-white/40 hover:text-white/70'
           }`}
         >

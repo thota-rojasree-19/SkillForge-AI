@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
 import { useApp } from '../context/AppContext';
-import { LogOut, User, Cpu, ChevronDown, RefreshCw } from 'lucide-react';
+import { LogOut, User, Cpu, ChevronDown, RefreshCw, Menu, X } from 'lucide-react';
 
-export const Header = () => {
+export const Header = ({ mobileMenuOpen, setMobileMenuOpen }) => {
   const { user, login, switchRole, logout } = useApp();
   const [dropdownOpen, setDropdownOpen] = useState(false);
 
@@ -22,19 +22,28 @@ export const Header = () => {
   };
 
   return (
-    <header className="h-16 border-b border-white/5 bg-slate-900/60 backdrop-blur-md px-6 flex items-center justify-between sticky top-0 z-50">
-      <div className="flex items-center space-x-3">
-        <div className="p-2 bg-indigo-600/20 text-indigo-400 rounded-lg">
-          <Cpu className="w-6 h-6 animate-pulse" />
+    <header className="h-16 border-b border-white/5 bg-slate-900/60 backdrop-blur-md px-3 sm:px-6 flex items-center justify-between sticky top-0 z-50">
+      <div className="flex items-center space-x-2 sm:space-x-3">
+        {user && setMobileMenuOpen && (
+          <button
+            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+            className="p-2 text-white/70 hover:text-white hover:bg-white/5 rounded-xl lg:hidden transition-colors focus:outline-none"
+            aria-label="Toggle Navigation Menu"
+          >
+            {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+          </button>
+        )}
+        <div className="p-1.5 sm:p-2 bg-indigo-600/20 text-indigo-400 rounded-lg">
+          <Cpu className="w-5 h-5 sm:w-6 sm:h-6 animate-pulse" />
         </div>
-        <span className="font-bold text-xl tracking-tight bg-gradient-to-r from-indigo-400 to-purple-400 bg-clip-text text-transparent">
+        <span className="font-bold text-lg sm:text-xl tracking-tight bg-gradient-to-r from-indigo-400 to-purple-400 bg-clip-text text-transparent">
           SkillForge AI
         </span>
-        <span className="text-[10px] uppercase font-semibold text-white/40 px-2 py-0.5 border border-white/10 rounded-full">
+        <span className="text-[10px] uppercase font-semibold text-white/40 px-2 py-0.5 border border-white/10 rounded-full hidden sm:inline-block">
           v1.0.0
         </span>
         {user && (
-          <span className="text-[9px] bg-indigo-500/10 border border-indigo-500/20 text-indigo-400 px-2 py-0.5 rounded-full font-mono font-semibold uppercase tracking-wider">
+          <span className="text-[9px] bg-indigo-500/10 border border-indigo-500/20 text-indigo-400 px-2 py-0.5 rounded-full font-mono font-semibold uppercase tracking-wider hidden sm:inline-block">
             Demo Mode
           </span>
         )}

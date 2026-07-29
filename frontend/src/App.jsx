@@ -23,6 +23,7 @@ const MainLayout = () => {
   const [selectedSkill, setSelectedSkill] = useState(null);
   const [authMode, setAuthMode] = useState('login');
   const [prevRole, setPrevRole] = useState(user?.role);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   // Synchronous role-switch handler: when user role changes, clear stale admin state and redirect to dashboard
   if (user && user.role !== prevRole) {
@@ -37,6 +38,7 @@ const MainLayout = () => {
   const handleSetActiveView = (view) => {
     setSelectedSkill(null);
     setActiveView(view);
+    setMobileMenuOpen(false);
     const targetPath = '/' + (view === 'dashboard' ? 'dashboard' : view);
     if (window.location.pathname !== targetPath) {
       window.history.pushState(null, '', targetPath);
@@ -91,11 +93,16 @@ const MainLayout = () => {
   };
 
   return (
-    <div className="min-h-screen bg-slate-950 flex flex-col selection:bg-indigo-500/30">
-      <Header />
-      <div className="flex-1 flex overflow-hidden">
-        <Sidebar activeView={selectedSkill ? 'dashboard' : activeView} setActiveView={handleSetActiveView} />
-        <main className="flex-1 overflow-y-auto p-6 bg-slate-950/40 relative">
+    <div className="min-h-screen bg-slate-950 flex flex-col selection:bg-indigo-500/30 overflow-x-hidden">
+      <Header mobileMenuOpen={mobileMenuOpen} setMobileMenuOpen={setMobileMenuOpen} />
+      <div className="flex-1 flex overflow-hidden relative">
+        <Sidebar 
+          activeView={selectedSkill ? 'dashboard' : activeView} 
+          setActiveView={handleSetActiveView}
+          mobileMenuOpen={mobileMenuOpen}
+          setMobileMenuOpen={setMobileMenuOpen}
+        />
+        <main className="flex-1 overflow-y-auto p-3 sm:p-4 md:p-6 bg-slate-950/40 relative min-w-0">
           <div className="absolute top-0 right-0 w-80 h-80 bg-indigo-600/5 rounded-full blur-3xl -z-10" />
           {renderContent()}
         </main>

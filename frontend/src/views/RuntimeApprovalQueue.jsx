@@ -116,9 +116,9 @@ export const RuntimeApprovalQueue = () => {
         ) : (
           <div className="divide-y divide-white/5">
             {approvals.map(app => (
-              <div key={app.id} className="p-5 flex flex-col md:flex-row md:items-center justify-between gap-4 hover:bg-white/[0.01] transition-all">
-                <div className="space-y-2">
-                  <div className="flex items-center space-x-2.5">
+              <div key={app.id} className="p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-4 hover:bg-white/[0.01] transition-all">
+                <div className="space-y-2 max-w-full">
+                  <div className="flex flex-wrap items-center gap-2">
                     <span className="text-xs font-semibold px-2 py-0.5 rounded bg-indigo-500/10 text-indigo-300 border border-indigo-500/20 font-mono">
                       {app.action_type}
                     </span>
@@ -139,25 +139,25 @@ export const RuntimeApprovalQueue = () => {
                       {formatLocalDateTime(app.created_at)}
                     </span>
                   </div>
-                  <div className="bg-black/30 p-3 rounded-lg border border-white/5 text-xs font-mono text-white/80 max-w-xl">
+                  <div className="bg-black/30 p-3 rounded-lg border border-white/5 text-xs font-mono text-white/80 max-w-full overflow-x-auto">
                     <div className="text-[9px] text-white/30 uppercase mb-1">Payload Arguments:</div>
-                    <pre className="whitespace-pre-wrap">{app.arguments}</pre>
+                    <pre className="whitespace-pre-wrap break-all">{app.arguments}</pre>
                   </div>
                 </div>
 
-                <div className="flex items-center space-x-2">
+                <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
                   {app.status === 'pending' ? (
                     user?.role === 'admin' ? (
                       <>
                         <button
                           onClick={() => handleDecision(app.id, 'approved')}
-                          className="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg text-xs font-semibold transition-all shadow-md shadow-emerald-600/10"
+                          className="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg text-xs font-semibold transition-all shadow-md shadow-emerald-600/10 flex-1 sm:flex-initial text-center"
                         >
                           Approve
                         </button>
                         <button
                           onClick={() => handleDecision(app.id, 'rejected')}
-                          className="px-4 py-2 bg-rose-600 hover:bg-rose-500 text-white rounded-lg text-xs font-semibold transition-all shadow-md shadow-rose-600/10"
+                          className="px-4 py-2 bg-rose-600 hover:bg-rose-500 text-white rounded-lg text-xs font-semibold transition-all shadow-md shadow-rose-600/10 flex-1 sm:flex-initial text-center"
                         >
                           Reject
                         </button>
