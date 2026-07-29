@@ -1,0 +1,102 @@
+import React from 'react';
+import { useApp } from '../context/AppContext';
+import { ShieldCheck, Eye, ThumbsUp, ThumbsDown } from 'lucide-react';
+
+export const ApprovalQueue = ({ onSelectSkill }) => {
+  const { skills, submitApproval } = useApp();
+
+  const pendingSkills = skills.filter(s => ['Pending', 'Testing'].includes(s.status));
+
+  const handleAction = async (skill, action) => {
+    const latestVersion = skill.versions?.[skill.versions.length - 1];
+    if (!latestVersion) return;
+    const status = action === 'approve' ? 'approved' : 'rejected';
+    await submitApproval(latestVersion.id, status, `Admin ${action} decision`);
+  };
+
+  return (
+    <div className="space-y-6">
+      <div>
+        <h1 className="text-xl font-bold text-white">Administrator Review Board</h1>
+        <p className="text-xs text-white/40">Review, execute in dry-runs, and approve pending skill codes before public agent publication.</p>
+      </div>
+
+      <div className="glass-card overflow-hidden">
+        <div className="h-12 border-b border-white/5 px-4 flex items-center justify-between bg-slate-900/30">
+          <div className="flex items-center space-x-2">
+            <ShieldCheck className="w-4 h-4 text-purple-400" />
+            <span className="text-xs font-semibold uppercase tracking-wider text-white/70">Pending Review Queue</span>
+          </div>
+          <span className="text-[10px] text-white/40">{pendingSkills.length} requests pending</span>
+        </div>
+
+        <div className="divide-y divide-white/5">
+          {pendingSkills.map(skill => (
+            <div key={skill.id} className="p-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
+              <div>
+                <div className="flex items-center space-x-2">
+                  <span className="font-semibold text-sm text-white">{skill.name}</span>
+                  <span className="text-[9px] bg-purple-500/20 text-purple-400 border border-purple-500/10 px-2 py-0.5 rounded-full font-mono font-bold">
+                    PENDING
+                  </span>
+                </div>
+                <p className="text-xs text-white/40 mt-1">{skill.description}</p>
+                <div className="flex flex-wrap items-center gap-3 mt-3 text-[10px] text-white/30 font-mono">
+                  <span>Author: developer@aggroso.com</span>
+                  <span>Version: {skill.versions?.[skill.versions.length - 1]?.version || '1.0.0'}</span>
+                  <span>Allowed Tools: {(() => {
+                    const ver = skill.versions?.[skill.versions.length - 1];
+                    if (!ver) return "None";
+                    try {
+                      const tools = ver.allowed_tools
+                        ? (typeof ver.allowed_tools === 'string' ? JSON.parse(ver.allowed_tools) : ver.allowed_tools)
+                        : ["Calculator"];
+                      return tools.join(", ");
+                    } catch (e) {
+                      return "Calculator";
+                    }
+                  })()}</span>
+                </div>
+              </div>
+
+              <div className="flex items-center space-x-2 self-start md:self-center">
+                <button
+                  onClick={() => onSelectSkill(skill)}
+                  className="p-2 bg-white/5 hover:bg-white/10 text-white/70 rounded-lg text-xs font-medium transition-colors flex items-center space-x-1.5"
+                  title="Inspect Code"
+                >
+                  <Eye className="w-3.5 h-3.5" />
+                  <span>Inspect</span>
+                </button>
+                <button
+                  onClick={() => handleAction(skill, 'approve')}
+                  className="p-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg text-xs font-medium transition-colors flex items-center space-x-1.5"
+                  title="Approve & Publish"
+                >
+                  <ThumbsUp className="w-3.5 h-3.5" />
+                  <span>Approve</span>
+                </button>
+                <button
+                  onClick={() => handleAction(skill, 'reject')}
+                  className="p-2 bg-red-600 hover:bg-red-500 text-white rounded-lg text-xs font-medium transition-colors flex items-center space-x-1.5"
+                  title="Reject to Draft"
+                >
+                  <ThumbsDown className="w-3.5 h-3.5" />
+                  <span>Reject</span>
+                </button>
+              </div>
+            </div>
+          ))}
+
+          {pendingSkills.length === 0 && (
+            <div className="p-8 text-center text-white/30 flex flex-col items-center justify-center">
+              <ShieldCheck className="w-8 h-8 text-white/10 mb-2" />
+              <p className="text-xs font-semibold">No pending requests</p>
+              <p className="text-[10px] text-white/20 mt-0.5">All skill updates have been evaluated.</p>
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+};

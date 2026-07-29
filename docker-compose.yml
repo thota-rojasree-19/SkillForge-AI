@@ -1,0 +1,30 @@
+version: '3.8'
+
+services:
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    ports:
+      - "8000:8000"
+    volumes:
+      - backend_db:/backend/instance
+    environment:
+      - SECRET_KEY=production_secret_key_please_change_in_production_environments
+      - ACCESS_TOKEN_EXPIRE_MINUTES=1440
+      - DB_FILE=instance/aggroso.db
+      - OPENAI_API_KEY=your_openai_api_key_here
+    restart: always
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    ports:
+      - "80:80"
+    depends_on:
+      - backend
+    restart: always
+
+volumes:
+  backend_db:
