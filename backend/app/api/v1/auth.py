@@ -58,15 +58,15 @@ def login_for_access_token(form_data: OAuth2PasswordRequestForm = Depends(), db:
     existing = db.query(User).first()
     if not existing:
         seed_admin = User(
-            email="admin@aggroso.com",
-            password_hash=get_password_hash("adminpassword123"),
-            full_name="Admin User",
+            email="administration@aggroso.com",
+            password_hash=get_password_hash("admin@123"),
+            full_name="Administrator User",
             role="admin"
         )
         db.add(seed_admin)
         seed_dev = User(
             email="developer@aggroso.com",
-            password_hash=get_password_hash("devpassword123"),
+            password_hash=get_password_hash("developer@123"),
             full_name="Developer User",
             role="developer"
         )

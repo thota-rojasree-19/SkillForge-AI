@@ -632,7 +632,7 @@ export const AppProvider = ({ children }) => {
         const isDev = email.includes('dev') || email.includes('developer');
         const mockUser = isDev
           ? { id: 'dev-id', email: 'developer@aggroso.com', full_name: 'Developer', role: 'developer' }
-          : { id: 'admin-id', email: 'admin@aggroso.com', full_name: 'Administrator', role: 'admin' };
+          : { id: 'admin-id', email: 'administration@aggroso.com', full_name: 'Administrator', role: 'admin' };
         const mockToken = 'mock_jwt_token_' + mockUser.role;
         setToken(mockToken);
         setUser(mockUser);
@@ -672,14 +672,14 @@ export const AppProvider = ({ children }) => {
           await fetchRegistryTools();
           return primaryUser;
         } else {
-          return await login('developer@aggroso.com', 'devpassword123', true);
+          return await login('developer@aggroso.com', 'developer@123', true);
         }
       } else {
         if (!localStorage.getItem('aggroso_primary_token') && token && user) {
           localStorage.setItem('aggroso_primary_token', token);
           localStorage.setItem('aggroso_primary_user', JSON.stringify(user));
         }
-        return await login('admin@aggroso.com', 'adminpassword123', true);
+        return await login('administration@aggroso.com', 'admin@123', true);
       }
     } catch (e) {
       console.error("Role switch failed", e);

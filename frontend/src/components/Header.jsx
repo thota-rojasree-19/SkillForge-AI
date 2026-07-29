@@ -11,9 +11,9 @@ export const Header = () => {
       if (switchRole) {
         await switchRole(targetRole);
       } else if (targetRole === 'developer') {
-        await login('developer@aggroso.com', 'devpassword123');
+        await login('developer@aggroso.com', 'developer@123');
       } else {
-        await login('admin@aggroso.com', 'adminpassword123');
+        await login('administration@aggroso.com', 'admin@123');
       }
       setDropdownOpen(false);
     } catch (e) {

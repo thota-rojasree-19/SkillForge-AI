@@ -121,7 +121,7 @@ export const LoginPage = ({ onNavigateToRegister }) => {
               </div>
               <button
                 type="button"
-                onClick={() => handleDemoLogin('developer@aggroso.com', 'devpassword123')}
+                onClick={() => handleDemoLogin('developer@aggroso.com', 'developer@123')}
                 disabled={isLoading}
                 className="w-full py-1.5 bg-indigo-600/20 hover:bg-indigo-600/40 text-indigo-300 text-[10px] font-medium rounded-lg border border-indigo-500/20 transition-all"
               >
@@ -132,11 +132,11 @@ export const LoginPage = ({ onNavigateToRegister }) => {
             <div className="p-3 bg-white/5 border border-white/5 rounded-xl flex flex-col justify-between space-y-2">
               <div>
                 <p className="text-[10px] font-bold text-white/80">Administrator Demo</p>
-                <p className="text-[9px] text-white/40 mt-1 font-mono break-all">admin@aggroso.com</p>
+                <p className="text-[9px] text-white/40 mt-1 font-mono break-all">administration@aggroso.com</p>
               </div>
               <button
                 type="button"
-                onClick={() => handleDemoLogin('admin@aggroso.com', 'adminpassword123')}
+                onClick={() => handleDemoLogin('administration@aggroso.com', 'admin@123')}
                 disabled={isLoading}
                 className="w-full py-1.5 bg-purple-600/20 hover:bg-purple-600/40 text-purple-300 text-[10px] font-medium rounded-lg border border-purple-500/20 transition-all"
               >
