@@ -13,7 +13,7 @@ AGGROSO operates as a multi-tier modular application utilizing a zero-trust exec
          │
          ▼  (REST / JWT APIs)
 [FastAPI Backend Router] (Port 8000)
-   ├── [SQLite Database Session]
+   ├── [PostgreSQL Database Session]
    ├── [Static AST Code Scanner]
    └── [Subprocess Sandbox pool Manager]
 ```

@@ -1,13 +1,14 @@
 import json
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, joinedload
 from sqlalchemy import desc
 from ..models import ExecutionHistory, ExecutionStep, ToolCall, Log
 
 def get_logs(db: Session, limit: int = 100, user_id: str = None, user_role: str = None):
-    query = db.query(ExecutionHistory)
+    query = db.query(ExecutionHistory).options(joinedload(ExecutionHistory.steps))
     if user_role != "admin" and user_id:
         query = query.filter(ExecutionHistory.initiated_by == user_id)
     return query.order_by(desc(ExecutionHistory.timestamp)).limit(limit).all()
+
 
 def create_execution_record(
     db: Session,

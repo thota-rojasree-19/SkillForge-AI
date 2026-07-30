@@ -441,6 +441,14 @@ function buildSyntheticErrorMsg(error) {
   };
 }
 
+// Canonical welcome message — used to reset orchestrator session on logout/login
+const WELCOME_MESSAGE = () => ({
+  id: 'welcome',
+  sender: 'agent',
+  text: 'Hello! I am your Dynamic Agent Orchestrator. Ask me to perform tasks, or run any of your approved skills.',
+  timestamp: new Date().toISOString()
+});
+
 export const AppProvider = ({ children }) => {
   const [user, setUser] = useState(() => {
     const saved = localStorage.getItem('aggroso_user');
@@ -448,14 +456,7 @@ export const AppProvider = ({ children }) => {
   });
   const [skills, setSkills] = useState([]);
   const [history, setHistory] = useState([]);
-  const [messages, setMessages] = useState([
-    {
-      id: 'welcome',
-      sender: 'agent',
-      text: 'Hello! I am your Dynamic Agent Orchestrator. Ask me to perform tasks, or run any of your approved skills.',
-      timestamp: new Date().toISOString()
-    }
-  ]);
+  const [messages, setMessages] = useState([WELCOME_MESSAGE()]);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState(null);
 
@@ -650,6 +651,11 @@ export const AppProvider = ({ children }) => {
         localStorage.setItem('aggroso_primary_user', JSON.stringify(meRes.data));
       }
 
+      // Reset orchestrator session for the new user — no cross-user state leakage
+      setMessages([WELCOME_MESSAGE()]);
+      setSkills([]);
+      setHistory([]);
+
       await fetchSkills();
       await fetchHistory();
       await fetchRegistryTools();
@@ -670,6 +676,10 @@ export const AppProvider = ({ children }) => {
           localStorage.setItem('aggroso_primary_token', mockToken);
           localStorage.setItem('aggroso_primary_user', JSON.stringify(mockUser));
         }
+        // Reset orchestrator session for offline mock login too
+        setMessages([WELCOME_MESSAGE()]);
+        setSkills([]);
+        setHistory([]);
         return mockUser;
       }
       setError(e.response?.data?.detail || 'Incorrect credentials');
@@ -695,6 +705,10 @@ export const AppProvider = ({ children }) => {
           localStorage.setItem('aggroso_token', primaryToken);
           localStorage.setItem('aggroso_user', JSON.stringify(primaryUser));
           axios.defaults.headers.common['Authorization'] = `Bearer ${primaryToken}`;
+          // Reset orchestrator session when switching roles
+          setMessages([WELCOME_MESSAGE()]);
+          setSkills([]);
+          setHistory([]);
           await fetchSkills();
           await fetchHistory();
           await fetchRegistryTools();
@@ -736,6 +750,11 @@ export const AppProvider = ({ children }) => {
   };
 
   const logout = () => {
+    // 1. Clear orchestrator session state BEFORE clearing auth
+    setMessages([WELCOME_MESSAGE()]);
+    setSkills([]);
+    setHistory([]);
+    // 2. Clear authentication
     setUser(null);
     setToken(null);
     localStorage.removeItem('aggroso_user');

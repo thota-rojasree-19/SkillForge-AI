@@ -103,7 +103,7 @@ graph TD
     
     subgraph Audit & Persistence Layer
         Runner --> AuditLogger[Execution History & Step Logger]
-        AuditLogger --> DB[(SQLite Database aggroso.db)]
+        AuditLogger --> DB[(PostgreSQL Database)]
     end
     
     DB --> Client
@@ -116,7 +116,7 @@ graph TD
 3. **Agent Orchestrator & Planner**: Dual-engine integration layer (`llm_client.py` & `orchestrator.py`). Converts active skill definitions into tool schemas and routes natural language prompts.
 4. **Validation & Security Layer**: Validates JSON inputs against strict schema constraints (`validate_json_schema`) and audits Python source code for security violations via Python AST parsing (`verify_code_security`).
 5. **Execution Sandbox**: Executes skill code inside temporary Python subprocesses with sanitized environment variables, bounded tool sets (`ALLOWED_TOOLS`), step limit counters (`MAX_STEPS`), and human approval gating.
-6. **Persistence & Audit Layer**: Saves records to SQLite (`aggroso.db`) including version histories, approval decisions, execution steps, tool calls, and error logs.
+6. **Persistence & Audit Layer**: Saves records to PostgreSQL including version histories, approval decisions, execution steps, tool calls, and error logs.
 
 ---
 
@@ -203,10 +203,11 @@ Response Returned to Orchestrator Terminal UI
 │   │   ├── config.py                  # Application configuration settings
 │   │   ├── database.py                # SQLAlchemy engine & session factory
 │   │   └── main.py                    # FastAPI entrypoint & startup database migrations
+│   ├── alembic/                       # Alembic PostgreSQL database migrations
+│   ├── alembic.ini                    # Alembic configuration file
 │   ├── tests/
 │   │   ├── test_api.py                # API authentication integration tests
 │   │   └── test_backend.py            # AST, sandbox, isolation & orchestrator tests
-│   ├── aggroso.db                     # SQLite database file
 │   └── requirements.txt               # Backend Python package requirements
 ├── frontend/
 │   ├── src/
@@ -251,7 +252,7 @@ Response Returned to Orchestrator Terminal UI
 | | FastAPI | High-performance async web framework |
 | | Pydantic v2 | Data validation and settings management using Python type annotations |
 | | SQLAlchemy 2 | SQL toolkit and Object Relational Mapper |
-| **Database** | SQLite 3 | Embedded transactional SQL database engine |
+| **Database** | PostgreSQL | Enterprise relational database management system (with psycopg driver) |
 | **Authentication** | JWT (JOSE) | JSON Web Tokens for stateless user authentication |
 | | Passlib (Bcrypt) | Secure password hashing algorithm |
 | **Security & Sandbox** | Python AST | Abstract Syntax Tree analyzer for static code auditing |
@@ -453,7 +454,7 @@ PROJECT_NAME="SkillForge AI"
 API_V1_STR="/api"
 SECRET_KEY="aggroso_super_secret_key_development_only_change_in_prod"
 ACCESS_TOKEN_EXPIRE_MINUTES=11520
-DB_FILE="aggroso.db"
+DATABASE_URL="postgresql+psycopg://username:password@host:5432/aggrosodb"
 OPENAI_API_KEY=""
 ```
 
@@ -461,7 +462,7 @@ OPENAI_API_KEY=""
 ```bash
 python -m main
 ```
-The FastAPI server will start at `http://127.0.0.1:8000`. Swagger API documentation is available at `http://127.0.0.1:8000/docs`.
+The FastAPI server will start at `http://127.0.0.1:8001`. Swagger API documentation is available at `http://127.0.0.1:8001/docs`.
 
 ### 5. Frontend Setup
 Open a new terminal window:
@@ -553,7 +554,7 @@ Access the production application at `http://localhost`.
 
 ### Production Deployment Notes
 - **Reverse Proxy**: Nginx proxies requests on port 80, forwarding `/api` endpoints to FastAPI container (`backend:8000`) and static assets to the React build container.
-- **Database Persistence**: Mount a persistent volume to `/backend/instance` to persist SQLite data across container restarts.
+- **Database Persistence**: Persistent database storage is managed using PostgreSQL and the `postgres_data` volume in Docker Compose.
 
 ---
 
@@ -570,14 +571,12 @@ Access the production application at `http://localhost`.
 
 ## ⚠️ Known Limitations
 
-1. **SQLite Concurrency**: SQLite is utilized for single-file deployment. Production enterprise deployments requiring high write concurrency should configure PostgreSQL.
-2. **Subprocess Overhead**: Process creation overhead (~15ms per run) is incurred for each sandbox execution due to subprocess isolation.
+1. **Subprocess Overhead**: Process creation overhead (~15ms per run) is incurred for each sandbox execution due to subprocess isolation.
 
 ---
 
 ## 🔮 Future Enhancements
 
-- 🐘 **PostgreSQL & Alembic Integration**: Migration to PostgreSQL with explicit schema migration scripts.
 - ⚡ **Celery & Redis Task Queues**: Asynchronous background worker pools for long-running batch executions.
 - 🔍 **Vector Embedding Tool Search**: Integration of vector embeddings (`pgvector` / `Qdrant`) for semantic skill selection.
 - 🌐 **Webhooks & Event Triggers**: Webhook subscriptions for external event-driven skill invocations.

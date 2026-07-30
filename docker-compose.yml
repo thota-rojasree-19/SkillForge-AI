@@ -1,19 +1,31 @@
 version: '3.8'
 
 services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      - POSTGRES_USER=aggroso
+      - POSTGRES_PASSWORD=aggrosopass
+      - POSTGRES_DB=aggrosodb
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    restart: always
+
   backend:
     build:
       context: ./backend
       dockerfile: Dockerfile
     ports:
       - "8000:8000"
-    volumes:
-      - backend_db:/backend/instance
     environment:
       - SECRET_KEY=production_secret_key_please_change_in_production_environments
       - ACCESS_TOKEN_EXPIRE_MINUTES=1440
-      - DB_FILE=instance/aggroso.db
+      - DATABASE_URL=postgresql+psycopg://aggroso:aggrosopass@postgres:5432/aggrosodb
       - OPENAI_API_KEY=your_openai_api_key_here
+    depends_on:
+      - postgres
     restart: always
 
   frontend:
@@ -27,4 +39,5 @@ services:
     restart: always
 
 volumes:
-  backend_db:
+  postgres_data:
+

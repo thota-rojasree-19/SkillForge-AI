@@ -8,11 +8,32 @@ from ...services.execution_service import create_execution_record
 from ..sandbox.runner import execute_skill_code
 from ...schemas import AgentChatResponse
 
-# Keywords that signal the user is providing a mathematical expression
-_EXPRESSION_ALIASES = {"expression", "expr", "formula", "equation"}
+# Parameter aliases dictionary mapping common synonyms to canonical schema property names
+PARAM_ALIASES = {
+    "expression": "expr",
+    "equation": "expr",
+    "formula": "expr",
+    "math": "expr",
+    "calculation": "expr",
+    "calculate": "expr",
+    "eval": "expr",
+    "evaluate": "expr",
+    "compute": "expr",
+    "input_expr": "expr",
+    "password": "password",
+    "pass": "password",
+    "pwd": "password",
+    "age": "age",
+    "years": "age",
+    "user_age": "age",
+}
 
-# Schema property names considered expression fields (string type expected)
-_EXPR_PROP_NAMES = {"expr", "expression", "formula", "equation"}
+# Tool aliases mapping
+TOOL_ALIASES = {
+    "calculator": ["calculator", "calc", "calculate", "eval", "evaluate", "compute", "math"],
+    "age_checker": ["age_checker", "age checker", "agecheck", "check age", "age_check", "age is", "age"],
+    "password_strength_checker": ["password_strength_checker", "password strength checker", "password checker", "password strength", "check password", "password_check"]
+}
 
 def convert_skill_to_tool_schema(skill_name: str, description: str, input_schema: dict) -> dict:
     return {
@@ -27,72 +48,95 @@ def convert_skill_to_tool_schema(skill_name: str, description: str, input_schema
 
 def _try_extract_expression_from_text(text: str) -> str | None:
     """
-    Check if the user explicitly wrote 'expression: <value>' or 'expr: <value>'.
-    Captures everything after the colon/equals until end-of-string or a natural
-    sentence boundary (newline). Returns the stripped expression string, or None.
+    Check if the user wrote an expression, e.g.:
+    'Calculate (25+15)*2', 'Evaluate 50/5', 'Compute 9*8',
+    'Run calculator with expr=(25+15)*2', 'expression (25+15)*2', etc.
     """
-    # Matches: expression: <rest> OR expr: <rest> (case-insensitive)
-    pattern = r"(?:expression|expr|formula|equation)\s*[:=]\s*(.+?)(?:\n|$)"
-    match = re.search(pattern, text, re.IGNORECASE)
-    if match:
-        return match.group(1).strip()
+    # 1. Matches key=val or key: val or key val where key is a math alias
+    p1 = r"\b(?:expression|equation|formula|math|calculation|expr)\b\s*[:=]?\s*([^\n,]+)"
+    m1 = re.search(p1, text, re.IGNORECASE)
+    if m1:
+        val = m1.group(1).strip()
+        val = re.sub(r"^\b(?:expression|equation|formula|math|calculation|expr)\b\s*", "", val, flags=re.IGNORECASE).strip()
+        if val:
+            return val
+
+    # 2. Matches leading verbs 'Calculate ...', 'Evaluate ...', 'Compute ...'
+    p2 = r"^\s*\b(?:calculate|evaluate|compute|eval|math|calc)\b\s*(.+?)(?:\n|$)"
+    m2 = re.search(p2, text, re.IGNORECASE)
+    if m2:
+        val = m2.group(1).strip()
+        # Remove leading "with ..." or "expression ..." if present
+        val = re.sub(r"^(?:with\s+)?(?:expression|equation|formula|math|calculation|expr)?\s*[:=]?\s*", "", val, flags=re.IGNORECASE).strip()
+        if val:
+            return val
+
+    # 3. Direct math expression regex check (e.g. (25+15)*2, 50/5, 9*8)
+    math_match = re.search(r"([\d\.\s\+\-\*\/\(\)]+[\+\-\*\/\(\)][\d\.\s\+\-\*\/\(\)]+)", text)
+    if math_match:
+        return math_match.group(1).strip()
+
     return None
 
 
 def validate_math_expression(expr: str) -> bool:
     """
     Checks that the expression is a syntactically valid Python math expression.
-    Returns True if valid, False otherwise.
+    Must contain numbers and operators. Rejects arbitrary strings like 'hello' or code statements.
     """
-    if not expr or not expr.strip():
+    if not expr or not isinstance(expr, str):
+        return False
+    e = expr.strip().strip('"\'')
+    if not e:
+        return False
+    # Must contain at least one digit or math symbol
+    if not re.search(r"[\d\+\-\*\/\(\)]", e):
+        return False
+    # Reject strings containing only letters/identifiers (e.g. 'hello', 'import os')
+    if re.search(r"^[a-zA-Z_\s]+$", e):
         return False
     try:
-        tree = ast.parse(expr.strip(), mode="eval")
-        # Walk to ensure only safe node types are present
-        _SAFE_NODES = (
+        tree = ast.parse(e, mode="eval")
+        _STRICT_SAFE_NODES = (
             ast.Expression, ast.BinOp, ast.UnaryOp, ast.Num, ast.Constant,
             ast.Add, ast.Sub, ast.Mult, ast.Div, ast.FloorDiv, ast.Mod,
-            ast.Pow, ast.USub, ast.UAdd, ast.Call, ast.Name, ast.Load,
-            ast.Attribute
+            ast.Pow, ast.USub, ast.UAdd
         )
         for node in ast.walk(tree):
-            if not isinstance(node, _SAFE_NODES):
+            if not isinstance(node, _STRICT_SAFE_NODES):
                 return False
         return True
-    except (SyntaxError, ValueError):
+    except (SyntaxError, ValueError, Exception):
         return False
 
 
-def extract_parameters_from_text(text: str, schema: dict) -> dict:
-    extracted = {}
+def extract_parameters_from_text(text: str, schema: dict, skill_name: str = "") -> tuple[dict, dict]:
+    raw_extracted = {}
+    normalized_params = {}
     properties = schema.get("properties", {})
     if not properties:
-        return extracted
+        return raw_extracted, normalized_params
 
-    # Clean input text: strip leading verbs and courtesy words
     t = text.strip()
     t_clean = re.sub(r"^(?:please|hey|hi|can\s+you|could\s+you)\s+", "", t, flags=re.IGNORECASE)
     t_clean = re.sub(r"^(?:run|execute|use|trigger|start)\s+", "", t_clean, flags=re.IGNORECASE)
 
-    # --- Priority: explicit expression keyword in user message ---
-    user_expr = _try_extract_expression_from_text(text)
-    if user_expr is not None:
-        for prop_name in properties:
-            if prop_name.lower() in _EXPR_PROP_NAMES:
-                extracted[prop_name] = user_expr
-        if not extracted:
-            for prop_name, prop_meta in properties.items():
-                if prop_meta.get("type", "string") == "string":
-                    extracted[prop_name] = user_expr
-                    break
-        return extracted
+    # --- Case 1: Skill is calculator OR schema has expr/expression ---
+    if skill_name == "calculator" or "expr" in properties or "expression" in properties:
+        expr_val = _try_extract_expression_from_text(text)
+        if expr_val is not None:
+            raw_extracted["expression_raw"] = expr_val
+            target_prop = "expr" if "expr" in properties else "expression"
+            normalized_params[target_prop] = expr_val
+            return raw_extracted, normalized_params
 
+    # --- Case 2: Key=Value or Key: Value or Key is Value pairs ---
     param_part = t_clean
     if " with " in param_part.lower():
         param_part = re.split(r"\s+with\s+", param_part, flags=re.IGNORECASE, maxsplit=1)[1]
     else:
         words = param_part.split(maxsplit=1)
-        if len(words) > 1:
+        if len(words) > 1 and not any(op in words[0] for op in ["=", ":"]):
             param_part = words[1]
 
     parts = re.split(r"\s*,\s*|\s+and\s+(?=[a-zA-Z_])", param_part, flags=re.IGNORECASE)
@@ -103,48 +147,51 @@ def extract_parameters_from_text(text: str, schema: dict) -> dict:
             kv = re.match(r"^([a-zA-Z_][a-zA-Z0-9_]*)\s+(?:is|to|of)\s+(.*?)\s*$", part.strip(), re.IGNORECASE)
         
         if kv:
-            key_raw = kv.group(1).strip()
+            key_raw = kv.group(1).strip().lower()
             val_raw = kv.group(2).strip()
-            matched_prop = next((p for p in properties if p.lower() == key_raw.lower()), None)
-            if matched_prop:
-                prop_meta = properties[matched_prop]
-                ptype = prop_meta.get("type")
-                if ptype in ["integer", "number"]:
-                    try:
-                        if ptype == "integer":
-                            extracted[matched_prop] = int(float(val_raw))
-                        else:
-                            extracted[matched_prop] = float(val_raw)
-                    except ValueError:
-                        extracted[matched_prop] = val_raw
-                elif ptype == "boolean":
-                    extracted[matched_prop] = val_raw.lower() in ["true", "1", "yes"]
-                else:
-                    extracted[matched_prop] = val_raw
-            else:
-                extracted[key_raw] = val_raw
+            raw_extracted[key_raw] = val_raw
 
-    if not extracted and len(properties) == 1:
+            canon_key = PARAM_ALIASES.get(key_raw, key_raw)
+            matched_prop = next((p for p in properties if p.lower() in [key_raw, canon_key]), canon_key)
+
+            prop_meta = properties.get(matched_prop, {})
+            ptype = prop_meta.get("type")
+            if ptype in ["integer", "number"]:
+                try:
+                    normalized_params[matched_prop] = int(float(val_raw)) if ptype == "integer" else float(val_raw)
+                except ValueError:
+                    normalized_params[matched_prop] = val_raw
+            elif ptype == "boolean":
+                normalized_params[matched_prop] = val_raw.lower() in ["true", "1", "yes"]
+            else:
+                normalized_params[matched_prop] = val_raw
+
+    # --- Case 3: Fallback extraction for single parameter skills ---
+    if not normalized_params and len(properties) == 1:
         prop_name = list(properties.keys())[0]
         prop_meta = properties[prop_name]
         ptype = prop_meta.get("type")
         
         num_match = re.search(r"-?\d+(?:\.\d+)?", param_part)
         if ptype in ["integer", "number"] and num_match:
+            raw_extracted["number_val"] = num_match.group()
             try:
-                extracted[prop_name] = int(num_match.group()) if ptype == "integer" else float(num_match.group())
+                normalized_params[prop_name] = int(num_match.group()) if ptype == "integer" else float(num_match.group())
             except ValueError:
-                extracted[prop_name] = num_match.group()
-        else:
-            words = param_part.strip().split()
-            if words:
-                extracted[prop_name] = words[-1]
+                normalized_params[prop_name] = num_match.group()
+        elif ptype == "string":
+            val_str = re.sub(r"^(?:of|is|to|for|with)\s+", "", param_part.strip(), flags=re.IGNORECASE)
+            val_str = re.sub(r"^(?:password\s+strength\s+of|password\s+strength|password|strength\s+of|strength)\s+", "", val_str, flags=re.IGNORECASE).strip()
+            if val_str:
+                raw_extracted["string_val"] = val_str
+                normalized_params[prop_name] = val_str
 
+    # Fill defaults
     for prop_name, prop_meta in properties.items():
-        if prop_name not in extracted and "default" in prop_meta:
-            extracted[prop_name] = prop_meta["default"]
+        if prop_name not in normalized_params and "default" in prop_meta:
+            normalized_params[prop_name] = prop_meta["default"]
 
-    return extracted
+    return raw_extracted, normalized_params
 
 def run_agent_orchestrator(db: Session, user_message: str, user_id: str, user_role: str = None) -> AgentChatResponse:
     # 1. Fetch active approved skills
@@ -162,29 +209,62 @@ def run_agent_orchestrator(db: Session, user_message: str, user_id: str, user_ro
             "schema": convert_skill_to_tool_schema(skill.name, skill.description, in_schema)
         })
 
-    # 2. Match intent (sort tools by skill name length descending to avoid greedy substring mismatches)
-    tools_sorted = sorted(tools, key=lambda t: len(t["skill"].name), reverse=True)
+    # 2. Intent matching & Automatic Skill Inference (Requirements 5 & 6)
+    msg_lower = user_message.lower().strip()
+    msg_clean = re.sub(r"^(?:please|hey|hi|can\s+you|could\s+you)\s+", "", msg_lower)
+    msg_clean = re.sub(r"^(?:run|execute|use|trigger|start)\s+", "", msg_clean)
+
     matched_tool = None
-    
-    for tool in tools_sorted:
-        name_raw = tool["skill"].name
-        name_clean = name_raw.lower().replace("_", " ").replace("-", " ")
-        msg_lower = user_message.lower()
-        
-        # Word boundary match or exact name match
-        pattern = rf"\b{re.escape(name_raw.lower())}\b"
-        if re.search(pattern, msg_lower) or (name_clean in msg_lower.replace("_", " ").replace("-", " ")):
-            matched_tool = tool
-            break
+    detected_intent = None
+
+    # Requirement 6 Inference Rules:
+    # Calculate... / Evaluate... / Compute... -> calculator
+    if re.search(r"^\b(?:calculate|evaluate|compute|math|eval|calc)\b", msg_clean) or re.search(r"[\d\.\s\+\-\*\/\(\)]+[\+\-\*\/\(\)][\d\.\s\+\-\*\/\(\)]+", user_message):
+        matched_tool = next((t for t in tools if t["skill"].name == "calculator"), None)
+        if matched_tool:
+            detected_intent = "calculator_inference"
+
+    # Age... / Check age... -> age_checker
+    if not matched_tool and re.search(r"\b(?:check\s+age|age\s+is|age_checker|age\s+checker|age)\b", msg_clean):
+        matched_tool = next((t for t in tools if t["skill"].name == "age_checker"), None)
+        if matched_tool:
+            detected_intent = "age_checker_inference"
+
+    # Password... / Check password... -> password_strength_checker
+    if not matched_tool and re.search(r"\b(?:check\s+password|password\s+strength|password_strength_checker|password\s+checker|password)\b", msg_clean):
+        matched_tool = next((t for t in tools if t["skill"].name == "password_strength_checker"), None)
+        if matched_tool:
+            detected_intent = "password_checker_inference"
+
+    # Standard tool name & alias match if not matched above
+    if not matched_tool:
+        tools_sorted = sorted(tools, key=lambda t: len(t["skill"].name), reverse=True)
+        for tool in tools_sorted:
+            name_raw = tool["skill"].name
+            name_lower = name_raw.lower()
+            name_clean = name_lower.replace("_", " ").replace("-", " ")
+
+            if re.search(rf"\b{re.escape(name_lower)}\b", msg_clean) or (name_clean in msg_clean.replace("_", " ").replace("-", " ")):
+                matched_tool = tool
+                detected_intent = f"direct_skill_match ({name_raw})"
+                break
+
+            aliases = TOOL_ALIASES.get(name_lower, [])
+            for alias in aliases:
+                alias_clean = alias.replace("_", " ").replace("-", " ")
+                if re.search(rf"\b{re.escape(alias)}\b", msg_clean) or (alias_clean in msg_clean.replace("_", " ").replace("-", " ")):
+                    matched_tool = tool
+                    detected_intent = f"tool_alias_match ({alias})"
+                    break
+            if matched_tool:
+                break
 
     if not matched_tool:
-        # Extract requested skill name guess from user message
         req_clean = user_message.strip().lower()
         req_clean = re.sub(r"^(?:please|hey|hi|can\s+you|could\s+you)\s+", "", req_clean)
         req_clean = re.sub(r"^(?:run|execute|use|trigger|start)\s+", "", req_clean)
         req_skill = req_clean.split()[0] if req_clean.split() else "requested skill"
 
-        # Compute suggestions among active approved tools available in user's workspace
         suggestions = []
         for t in tools:
             name = t["skill"].name
@@ -217,7 +297,7 @@ def run_agent_orchestrator(db: Session, user_message: str, user_id: str, user_ro
             status="conversational"
         )
 
-    # 3. Extract inputs
+    # 3. Extract inputs and normalize parameter aliases (Requirements 2, 3, 5, 7)
     skill = matched_tool["skill"]
     version = matched_tool["version"]
     try:
@@ -225,44 +305,105 @@ def run_agent_orchestrator(db: Session, user_message: str, user_id: str, user_ro
     except Exception:
         in_schema = {}
 
-    extracted_params = extract_parameters_from_text(user_message, in_schema)
+    extracted_raw, final_params = extract_parameters_from_text(user_message, in_schema, skill.name)
 
-    # 3a. Validate math expression if an expression field was extracted
-    expr_value = None
-    for pname in extracted_params:
-        if pname.lower() in _EXPR_PROP_NAMES:
-            expr_value = extracted_params[pname]
-            break
-    if expr_value is not None and not validate_math_expression(expr_value):
-        error_msg = f"Invalid mathematical expression: '{expr_value}'"
-        create_execution_record(
-            db=db,
-            version_id=version.id,
-            user_id=user_id,
-            status="failure",
-            duration=0.0,
-            inputs=extracted_params,
-            outputs=None,
-            error_msg=error_msg,
-            console=f"[EXPR_ERROR] {error_msg}"
-        )
-        return AgentChatResponse(
-            response=(
-                f"**Invalid mathematical expression**\n\n"
-                f"The expression `{expr_value}` is not a valid mathematical expression.\n"
-                f"Please enter a complete and valid expression, e.g.:\n"
-                f"- `45 * 2`\n- `(5 + 7) / 3`\n- `12 * (5 + 8)`"
-            ),
-            tool_called=skill.name,
-            tool_input=extracted_params,
-            tool_output=None,
-            status="validation_failure",
-            failed_step=2
-        )
+    # Requirement 7 Parser Logging (Safe against Windows console charmap encoding errors)
+    try:
+        print(f"\n[NLP_PARSER] User Query: {user_message.encode('ascii', 'backslashreplace').decode('ascii')}")
+        print(f"[NLP_PARSER] Detected Intent: {detected_intent}")
+        print(f"[NLP_PARSER] Matched Skill: {skill.name} (v{version.version})")
+        print(f"[NLP_PARSER] Extracted Parameters: {extracted_raw}")
+        print(f"[NLP_PARSER] Normalized Aliases: {final_params}")
+        print(f"[NLP_PARSER] Final JSON sent to sandbox: {json.dumps(final_params)}\n")
+    except Exception:
+        pass
+
+    # 3a. Skill Specific Robustness Validation & Error Handling
+    if skill.name == "calculator" or "expr" in final_params or "expression" in final_params:
+        expr_value = final_params.get("expr") or final_params.get("expression")
+        if expr_value is not None:
+            # Strip surrounding quotes if present
+            if isinstance(expr_value, str):
+                expr_value = expr_value.strip().strip('"\'')
+                final_params["expr"] = expr_value
+            if not validate_math_expression(str(expr_value)):
+                error_msg = f"The expression '{expr_value}' is not a valid mathematical expression."
+                create_execution_record(
+                    db=db,
+                    version_id=version.id,
+                    user_id=user_id,
+                    status="failure",
+                    duration=0.0,
+                    inputs=final_params,
+                    outputs=None,
+                    error_msg=error_msg,
+                    console=f"[EXPR_ERROR] {error_msg}"
+                )
+                return AgentChatResponse(
+                    response=(
+                        f"**Invalid Mathematical Expression**\n\n"
+                        f"The value `{expr_value}` is not a valid mathematical expression.\n"
+                        f"Please enter a complete and valid expression, e.g.: `(25 + 15) * 2`"
+                    ),
+                    tool_called=skill.name,
+                    tool_input=final_params,
+                    tool_output=None,
+                    status="validation_failure",
+                    failed_step=2,
+                    error_code="INVALID_MATHEMATICAL_EXPRESSION",
+                    invalid_parameter="expr",
+                    suggested_example="(25 + 15) * 2"
+                )
+
+    if skill.name == "age_checker" or "age" in final_params:
+        age_val = final_params.get("age")
+        if age_val is not None:
+            if not isinstance(age_val, (int, float)) and not str(age_val).isdigit():
+                error_msg = f"Age must be a valid integer number, received '{age_val}'."
+                create_execution_record(db=db, version_id=version.id, user_id=user_id, status="failure", duration=0.0, inputs=final_params, outputs=None, error_msg=error_msg, console=f"[AGE_ERROR] {error_msg}")
+                return AgentChatResponse(
+                    response=f"**Validation Error**: {error_msg}\nSuggested example: `22`",
+                    tool_called=skill.name, tool_input=final_params, tool_output=None, status="validation_failure", failed_step=2,
+                    error_code="INVALID_AGE_FORMAT", invalid_parameter="age", suggested_example="22"
+                )
+            try:
+                age_num = int(age_val)
+                if age_num < 0:
+                    error_msg = "Age cannot be negative."
+                    create_execution_record(db=db, version_id=version.id, user_id=user_id, status="failure", duration=0.0, inputs=final_params, outputs=None, error_msg=error_msg, console=f"[AGE_ERROR] {error_msg}")
+                    return AgentChatResponse(
+                        response=f"**Validation Error**: {error_msg}\nSuggested example: `22`",
+                        tool_called=skill.name, tool_input=final_params, tool_output=None, status="validation_failure", failed_step=2,
+                        error_code="AGE_NEGATIVE", invalid_parameter="age", suggested_example="22"
+                    )
+                if age_num > 130:
+                    error_msg = f"Age {age_num} exceeds maximum realistic limit (130)."
+                    create_execution_record(db=db, version_id=version.id, user_id=user_id, status="failure", duration=0.0, inputs=final_params, outputs=None, error_msg=error_msg, console=f"[AGE_ERROR] {error_msg}")
+                    return AgentChatResponse(
+                        response=f"**Validation Error**: {error_msg}\nSuggested example: `65`",
+                        tool_called=skill.name, tool_input=final_params, tool_output=None, status="validation_failure", failed_step=2,
+                        error_code="AGE_EXCEEDS_MAX", invalid_parameter="age", suggested_example="65"
+                    )
+                final_params["age"] = age_num
+            except (ValueError, TypeError):
+                pass
+
+    if skill.name == "password_strength_checker" or "password" in final_params:
+        pwd_val = final_params.get("password")
+        if pwd_val is None or (isinstance(pwd_val, str) and not pwd_val.strip()):
+            error_msg = "Password string cannot be empty or blank."
+            create_execution_record(db=db, version_id=version.id, user_id=user_id, status="failure", duration=0.0, inputs=final_params, outputs=None, error_msg=error_msg, console=f"[PASSWORD_ERROR] {error_msg}")
+            return AgentChatResponse(
+                response=f"**Validation Error**: {error_msg}\nSuggested example: `Skill@123`",
+                tool_called=skill.name, tool_input=final_params, tool_output=None, status="validation_failure", failed_step=2,
+                error_code="PASSWORD_EMPTY", invalid_parameter="password", suggested_example="Skill@123"
+            )
+        if isinstance(pwd_val, str):
+            final_params["password"] = pwd_val.strip().strip('"\'')
 
     # 3b. JSON Schema Validation Pipeline (Stop execution if validation fails)
     from ..sandbox.runner import validate_json_schema
-    is_valid, err_msg = validate_json_schema(extracted_params, in_schema)
+    is_valid, err_msg = validate_json_schema(final_params, in_schema)
     if not is_valid:
         create_execution_record(
             db=db,
@@ -270,7 +411,7 @@ def run_agent_orchestrator(db: Session, user_message: str, user_id: str, user_ro
             user_id=user_id,
             status="failure",
             duration=0.0,
-            inputs=extracted_params,
+            inputs=final_params,
             outputs=None,
             error_msg=err_msg,
             console=f"[SCHEMA_ERROR] Validation Failed: {err_msg}"
@@ -278,10 +419,12 @@ def run_agent_orchestrator(db: Session, user_message: str, user_id: str, user_ro
         return AgentChatResponse(
             response=f"**Validation Error**:\n{err_msg}",
             tool_called=skill.name,
-            tool_input=extracted_params,
+            tool_input=final_params,
             tool_output=None,
             status="validation_failure",
-            failed_step=2
+            failed_step=2,
+            error_code="SCHEMA_VALIDATION_FAILED",
+            invalid_parameter="schema"
         )
 
     # 4. Sandbox run
@@ -292,7 +435,7 @@ def run_agent_orchestrator(db: Session, user_message: str, user_id: str, user_ro
     max_execution_steps = version.max_execution_steps if getattr(version, "max_execution_steps", None) is not None else 5
     sandbox_result = execute_skill_code(
         version.code, 
-        extracted_params, 
+        final_params, 
         allowed_tools=allowed_tools, 
         max_execution_steps=max_execution_steps, 
         input_schema=in_schema,
@@ -311,7 +454,7 @@ def run_agent_orchestrator(db: Session, user_message: str, user_id: str, user_ro
         user_id=user_id,
         status="success" if sandbox_result.success else "failure",
         duration=sandbox_result.duration_ms,
-        inputs=extracted_params,
+        inputs=final_params,
         outputs=sandbox_result.output,
         error_msg=sandbox_result.error,
         console=sandbox_result.console
@@ -347,7 +490,7 @@ def run_agent_orchestrator(db: Session, user_message: str, user_id: str, user_ro
     return AgentChatResponse(
         response=response_text,
         tool_called=skill.name,
-        tool_input=extracted_params,
+        tool_input=final_params,
         tool_output=sandbox_result.output if sandbox_result.success else None,
         status=status,
         failed_step=failed_step

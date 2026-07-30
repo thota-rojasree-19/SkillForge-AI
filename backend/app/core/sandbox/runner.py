@@ -12,42 +12,47 @@ from .ast_checker import verify_code_security
 WRAPPER_TEMPLATE = """
 import sys
 import json
+import os
 import traceback
-import sqlite3
 from datetime import datetime
 
-ALLOWED_TOOLS = set({allowed_tools})
-MAX_STEPS = {max_steps}
-EXECUTION_ID = {execution_id}
+ALLOWED_TOOLS = set(__ALLOWED_TOOLS__)
+MAX_STEPS = __MAX_STEPS__
+EXECUTION_ID = __EXECUTION_ID__
 STEP_COUNTER = 0
 
 def record_step():
     global STEP_COUNTER
     STEP_COUNTER += 1
-    print(f"Step {{STEP_COUNTER}}/{{MAX_STEPS}}")
+    print(f"Step {STEP_COUNTER}/{MAX_STEPS}")
     if STEP_COUNTER > MAX_STEPS:
         print("Maximum execution steps exceeded.")
         sys.exit(1)
 
 def check_runtime_approval(action_type, arguments_dict):
-    db_file = {db_path}
+    db_url = os.environ.get("DATABASE_URL", "postgresql+psycopg://postgres:postgres@localhost:5432/aggrosodb")
+    conn_url = db_url.replace("postgresql+psycopg://", "postgresql://")
+    if conn_url.startswith("postgres://"):
+        conn_url = conn_url.replace("postgres://", "postgresql://", 1)
     try:
-        conn = sqlite3.connect(db_file)
+        import psycopg
+        conn = psycopg.connect(conn_url)
         cursor = conn.cursor()
         
         # Check if already completed under this execution_id
-        cursor.execute("SELECT status FROM runtime_approvals WHERE action_type = ? AND execution_id = ? AND status = 'used'", (action_type, EXECUTION_ID))
+        cursor.execute("SELECT status FROM runtime_approvals WHERE action_type = %s AND execution_id = %s AND status = 'used'", (action_type, EXECUTION_ID))
         if cursor.fetchone():
             conn.close()
             return "completed", None
             
-        cursor.execute("SELECT id, status FROM runtime_approvals WHERE action_type = ?", (action_type,))
+        cursor.execute("SELECT id, status FROM runtime_approvals WHERE action_type = %s", (action_type,))
         rows = cursor.fetchall()
         matched_id = None
         matched_status = None
         for r_id, r_status in rows:
-            cursor.execute("SELECT arguments FROM runtime_approvals WHERE id = ?", (r_id,))
-            arg_str = cursor.fetchone()[0]
+            cursor.execute("SELECT arguments FROM runtime_approvals WHERE id = %s", (r_id,))
+            arg_row = cursor.fetchone()
+            arg_str = arg_row[0] if arg_row else "{}"
             try:
                 stored_args = json.loads(arg_str)
                 if stored_args == arguments_dict:
@@ -61,8 +66,8 @@ def check_runtime_approval(action_type, arguments_dict):
             import uuid
             new_id = str(uuid.uuid4())
             cursor.execute(
-                "INSERT INTO runtime_approvals (id, action_type, arguments, status, created_at) VALUES (?, ?, ?, 'pending', ?)",
-                (new_id, action_type, json.dumps(arguments_dict), str(datetime.utcnow()))
+                "INSERT INTO runtime_approvals (id, action_type, arguments, status, created_at) VALUES (%s, %s, %s, 'pending', %s)",
+                (new_id, action_type, json.dumps(arguments_dict), datetime.utcnow())
             )
             conn.commit()
             conn.close()
@@ -71,7 +76,7 @@ def check_runtime_approval(action_type, arguments_dict):
             conn.close()
             return "completed", matched_id
         if matched_status == "approved":
-            cursor.execute("UPDATE runtime_approvals SET status = 'used', execution_id = ?, reviewed_at = ? WHERE id = ?", (EXECUTION_ID, str(datetime.utcnow()), matched_id))
+            cursor.execute("UPDATE runtime_approvals SET status = 'used', execution_id = %s, reviewed_at = %s WHERE id = %s", (EXECUTION_ID, datetime.utcnow(), matched_id))
             conn.commit()
             conn.close()
             return "approved", matched_id
@@ -79,6 +84,7 @@ def check_runtime_approval(action_type, arguments_dict):
         return matched_status, matched_id
     except Exception as e:
         return "error", str(e)
+
 
 def calculator(expr):
     record_step()
@@ -184,7 +190,7 @@ def mock_task_creator(task_name):
                 raise e
 
 # User-defined handler code
-{user_code}
+__USER_CODE__
 
 if __name__ == "__main__":
     try:
@@ -404,17 +410,16 @@ def execute_skill_code(
 
     tools_list = allowed_tools if allowed_tools is not None else ["Calculator"]
     steps_limit = max_execution_steps if max_execution_steps is not None else 5
-    backend_dir = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
-    db_path = os.path.join(backend_dir, "aggroso.db")
+    from app.config import settings
     import uuid
     exec_id = execution_id if execution_id else str(uuid.uuid4())
     
-    wrapped_code = WRAPPER_TEMPLATE.format(
-        user_code=user_code, 
-        allowed_tools=repr(tools_list), 
-        max_steps=steps_limit,
-        db_path=repr(db_path),
-        execution_id=repr(exec_id)
+    wrapped_code = (
+        WRAPPER_TEMPLATE
+        .replace("__ALLOWED_TOOLS__", repr(tools_list))
+        .replace("__MAX_STEPS__", str(steps_limit))
+        .replace("__EXECUTION_ID__", repr(exec_id))
+        .replace("__USER_CODE__", user_code)
     )
 
     temp_fd, temp_path = tempfile.mkstemp(suffix=".py")
@@ -426,7 +431,8 @@ def execute_skill_code(
         
         clean_env = {
             "PATH": os.environ.get("PATH", ""),
-            "PYTHONPATH": os.environ.get("PYTHONPATH", "")
+            "PYTHONPATH": os.environ.get("PYTHONPATH", ""),
+            "DATABASE_URL": os.environ.get("DATABASE_URL", settings.NORMALIZED_DATABASE_URL)
         }
         
         process = subprocess.Popen(
@@ -516,10 +522,28 @@ def execute_skill_code(
 
         if error_start in stdout_data:
             err_part = stdout_data.split(error_start)[1].split(error_end)[0].strip()
+            tb_lines = [line.strip() for line in err_part.splitlines() if line.strip()]
+            exc_line = tb_lines[-1] if tb_lines else "Handler Execution Exception"
+            exc_type = exc_line.split(":")[0] if ":" in exc_line else "Exception"
+            
+            detailed_console = (
+                f"=== EXECUTION FAILURE LOG ===\n"
+                f"Skill Name: {skill_name}\n"
+                f"Version: {skill_version}\n"
+                f"Parsed Inputs: {json.dumps(inputs)}\n"
+                f"Schema Validation Result: PASSED\n"
+                f"Exception Type: {exc_type}\n"
+                f"-----------------------------\n"
+                f"Full Python Traceback:\n{err_part}\n"
+                f"-----------------------------\n"
+                f"{console_log}"
+            )
+            
+            print(f"[HANDLER_FAILURE] {skill_name} failed: {exc_line}\nTraceback:\n{err_part}")
             return SandboxResult(
                 success=False,
-                error="Runtime Error occurred.",
-                console=console_log,
+                error=f"Handler Execution Failed [{exc_type}]: {exc_line}",
+                console=detailed_console,
                 duration_ms=duration_ms
             )
             

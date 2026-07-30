@@ -147,6 +147,9 @@ class AgentChatResponse(BaseModel):
     tool_output: Optional[Dict[str, Any]] = None
     status: str
     failed_step: Optional[int] = None  # 1-Select Skill, 2-Validate Input, 3-Verify Tools, 4-Execute, 5-Format
+    error_code: Optional[str] = None
+    invalid_parameter: Optional[str] = None
+    suggested_example: Optional[str] = None
 
 # --- VERSIONING / ENGINE SCHEMAS ---
 
