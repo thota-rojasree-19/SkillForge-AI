@@ -58,6 +58,25 @@ const MainLayout = () => {
     }
   };
 
+  // When user successfully logs in, the React state changes (user becomes truthy)
+  // but no browser history entry is pushed. This means pressing Back from the first
+  // page the user visits after login immediately exits the app. Fix: push /dashboard
+  // into browser history when the user transitions from unauthenticated → authenticated,
+  // so the Back button can return to Dashboard before exhausting browser history.
+  const [wasAuthenticated, setWasAuthenticated] = useState(!!user);
+  useEffect(() => {
+    if (user && !wasAuthenticated) {
+      // Just logged in — ensure /dashboard is in the browser history stack
+      setWasAuthenticated(true);
+      if (window.location.pathname === '/' || window.location.pathname === '') {
+        window.history.replaceState(null, '', '/dashboard');
+      }
+    } else if (!user && wasAuthenticated) {
+      // Just logged out — reset flag
+      setWasAuthenticated(false);
+    }
+  }, [user, wasAuthenticated]);
+
   if (!user) {
     if (authMode === 'login') {
       return <LoginPage onNavigateToRegister={() => setAuthMode('register')} />;
