@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { AppProvider, useApp } from './context/AppContext';
 import { Header } from './components/Header';
 import { Sidebar } from './components/Sidebar';
@@ -24,6 +24,19 @@ const MainLayout = () => {
   const [authMode, setAuthMode] = useState('login');
   const [prevRole, setPrevRole] = useState(user?.role);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  // Sync activeView with the browser URL when the Back/Forward buttons are pressed.
+  // Without this, pushState adds history entries but popstate is never handled,
+  // causing the UI to stay on the old view and eventually exiting on mobile.
+  useEffect(() => {
+    const handlePopState = () => {
+      const path = window.location.pathname.replace(/^\//, '');
+      setActiveView(path || 'dashboard');
+      setSelectedSkill(null);
+    };
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, []);
 
   // Synchronous role-switch handler: when user role changes, clear stale admin state and redirect to dashboard
   if (user && user.role !== prevRole) {
