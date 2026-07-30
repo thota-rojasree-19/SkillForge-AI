@@ -21,7 +21,7 @@ const getApiBase = () => {
     return 'https://skillforge-ai-backend-eftc.onrender.com/api/v1';
   }
   // Local development fallback
-  return 'http://localhost:8000/api/v1';
+  return 'http://127.0.0.1:8001/api/v1';
 };
 
 export const API_BASE = getApiBase();
@@ -148,6 +148,19 @@ function findSimilarSkills(requested, availableNames) {
   });
 }
 
+const CLIENT_PARAM_ALIASES = {
+  expression: 'expr',
+  equation: 'expr',
+  calculate: 'expr',
+  math: 'expr',
+  formula: 'expr',
+  input_expr: 'expr',
+  pass: 'password',
+  pwd: 'password',
+  years: 'age',
+  user_age: 'age',
+};
+
 function runClientSideValidation(text, skills) {
   const cmd = parseRunCommand(text);
   if (!cmd) return null;                         // not a run-command – let backend handle
@@ -166,6 +179,10 @@ function runClientSideValidation(text, skills) {
     );
 
   if (!matched) {
+    const nlKeywords = ['calculate', 'evaluate', 'compute', 'check', 'age', 'password', 'math', 'calc', 'eval'];
+    if (nlKeywords.some(k => skillRef.toLowerCase().includes(k))) {
+      return null; // Delegate natural language intent to backend orchestrator
+    }
     const availableNames = approved.map(s => s.name);
     const suggestions = findSimilarSkills(skillRef, availableNames);
     return {
@@ -190,10 +207,20 @@ function runClientSideValidation(text, skills) {
   const expectedParams = Object.keys(properties);
   const expectedNorm = expectedParams.map(p => p.toLowerCase());
 
+  // Normalize client params with aliases
+  const normalizedParams = {};
+  for (const [k, v] of Object.entries(params)) {
+    const kNorm = k.toLowerCase();
+    const canon = CLIENT_PARAM_ALIASES[kNorm] || kNorm;
+    const matchedProp = expectedParams.find(p => p.toLowerCase() === canon || p.toLowerCase() === kNorm) || canon;
+    normalizedParams[matchedProp] = v;
+  }
+
   // Check no-separator or unparseable problems
   if (problems.length > 0 && problems[0].type === 'no_separator') {
     const p = problems[0];
-    if (!expectedNorm.includes(p.key)) {
+    const pKeyNorm = CLIENT_PARAM_ALIASES[p.key] || p.key;
+    if (!expectedNorm.includes(pKeyNorm)) {
       return { errorType: 'unknown_param', skillName, field: p.key, expectedParams, message: `Unknown parameter "${p.key}". Expected parameter ${expectedParams.map(ep => `"${ep}"`).join(', ')}.` };
     }
     return { errorType: 'malformed', skillName, field: p.key, expectedParams, message: `Malformed parameter format for "${p.key}".` };
@@ -203,8 +230,9 @@ function runClientSideValidation(text, skills) {
   }
 
   // Check for unknown parameters passed by user
-  for (const key of Object.keys(params)) {
-    if (expectedNorm.length > 0 && !expectedNorm.includes(key)) {
+  for (const key of Object.keys(normalizedParams)) {
+    const keyNorm = key.toLowerCase();
+    if (expectedNorm.length > 0 && !expectedNorm.includes(keyNorm)) {
       return {
         errorType: 'unknown_param',
         skillName,
